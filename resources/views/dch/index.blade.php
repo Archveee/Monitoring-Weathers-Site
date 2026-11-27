@@ -152,17 +152,17 @@
         </div>
 
         <div class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span class="rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
+            <span class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
                 UTC
             </span>
-            <span class="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+            <span class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 font-semibold text-slate-700 dark:text-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                   x-text="payload.filter.month_label + ' ' + payload.filter.year">
             </span>
         </div>
     </div>
 
     {{-- STICKY FILTER BAR --}}
-    <section class="no-print sticky top-16 z-30 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xs backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 sm:p-4">
+    <section class="no-print sticky top-16 z-30 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 p-3 shadow-xs backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 sm:p-4">
         <form @submit.prevent="applyFilters" class="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
@@ -170,7 +170,7 @@
                         BULAN PENGAMATAN
                     </label>
                     <select x-model.number="month"
-                            class="w-full min-w-40 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+                            class="w-full min-w-40 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
                         @foreach ($months as $number => $name)
                             <option value="{{ $number }}">{{ $name }}</option>
                         @endforeach
@@ -182,7 +182,7 @@
                         TAHUN
                     </label>
                     <input type="number" min="1900" max="2100" x-model.number="year"
-                           class="w-full min-w-28 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm font-semibold text-slate-800 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+                           class="w-full min-w-28 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5 font-mono text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
                 </div>
             </div>
 
@@ -200,12 +200,12 @@
                 </button>
 
                 <button type="button" @click="resetFilters" :disabled="loading"
-                        class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer">
+                        class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:bg-slate-800/60 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer">
                     Reset
                 </button>
 
                 <a :href="exportUrl"
-                   class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                   class="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:bg-slate-800/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                     <svg width="16" height="16" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/>
                     </svg>
@@ -213,7 +213,7 @@
                 </a>
 
                 <button type="button" @click="printPage"
-                        class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+                        class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:bg-slate-800/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer">
                     Cetak
                 </button>
             </div>
@@ -226,7 +226,7 @@
 
     {{-- KPI SUMMARY --}}
     <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+        <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div class="flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Suhu Rata-rata</p>
@@ -243,7 +243,7 @@
             </div>
         </article>
 
-        <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+        <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div class="flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ekstrem Suhu Bulanan</p>
@@ -269,7 +269,7 @@
             </div>
         </article>
 
-        <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+        <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div class="flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kelembapan Rata-rata</p>
@@ -286,7 +286,7 @@
             </div>
         </article>
 
-        <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+        <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div class="flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tekanan Rata-rata</p>
@@ -305,7 +305,7 @@
             </div>
         </article>
 
-        <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+        <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div class="flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Curah Hujan</p>
@@ -322,7 +322,7 @@
             </div>
         </article>
 
-        <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+        <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div class="flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hari Hujan</p>
@@ -355,7 +355,7 @@
         </div>
 
         <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+            <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
                 <div class="mb-3">
                     <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Suhu Udara</h3>
                     <p class="text-xs text-slate-400">Rata-rata harian TT (°C)</p>
@@ -363,7 +363,7 @@
                 <div class="relative h-64"><canvas id="dch-chart-temperature"></canvas></div>
             </article>
 
-            <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+            <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
                 <div class="mb-3">
                     <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Kelembapan Relatif</h3>
                     <p class="text-xs text-slate-400">Rata-rata harian RH (%)</p>
@@ -371,7 +371,7 @@
                 <div class="relative h-64"><canvas id="dch-chart-rh"></canvas></div>
             </article>
 
-            <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+            <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
                 <div class="mb-3">
                     <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Tekanan Udara</h3>
                     <p class="text-xs text-slate-400">Perbandingan rata-rata QFF dan QFE (mb)</p>
@@ -379,7 +379,7 @@
                 <div class="relative h-64"><canvas id="dch-chart-pressure"></canvas></div>
             </article>
 
-            <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+            <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
                 <div class="mb-3">
                     <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Kecepatan Angin</h3>
                     <p class="text-xs text-slate-400">Rata-rata dan maksimum harian ff</p>
@@ -387,7 +387,7 @@
                 <div class="relative h-64"><canvas id="dch-chart-wind"></canvas></div>
             </article>
 
-            <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+            <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
                 <div class="mb-3">
                     <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Suhu Maksimum dan Minimum</h3>
                     <p class="text-xs text-slate-400">Perbandingan TX dan TN (°C)</p>
@@ -395,7 +395,7 @@
                 <div class="relative h-64"><canvas id="dch-chart-txtn"></canvas></div>
             </article>
 
-            <article class="dch-print-card rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+            <article class="dch-print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
                 <div class="mb-3">
                     <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Curah Hujan</h3>
                     <p class="text-xs text-slate-400">Akumulasi RR harian (mm)</p>
@@ -417,7 +417,7 @@
                 <button type="button" @click="activeTable = table.key"
                         :class="activeTable === table.key
                             ? 'border-sky-500 bg-sky-500 text-white shadow-xs'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'"
+                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 hover:bg-slate-50 dark:bg-slate-800/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'"
                         class="shrink-0 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition cursor-pointer"
                         x-text="table.title"></button>
             </template>
@@ -427,7 +427,7 @@
     </section>
 
     {{-- FOOTNOTE --}}
-    <div class="rounded-xl border border-slate-200 bg-white/70 px-4 py-3 text-xs leading-relaxed text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 px-4 py-3 text-xs leading-relaxed text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
         <p>
             <strong class="text-slate-700 dark:text-slate-200">Catatan pengolahan:</strong>
             Data suhu, RH, tekanan, dan angin dikelompokkan berdasarkan tanggal UTC. Rekap hujan mengikuti pergeseran tanggal satu hari seperti implementasi DCH lama. Hari tanpa observasi ditampilkan sebagai data kosong, bukan nol.

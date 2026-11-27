@@ -16,7 +16,7 @@
              x-init="tick(); setInterval(() => tick(), 1000)"
              class="hidden sm:flex items-center gap-2 text-xs font-mono">
             <span class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-950 dark:text-sky-300 dark:border-sky-800/60" x-text="utc"></span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" x-text="wib"></span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" x-text="wib"></span>
         </div>
     </div>
 

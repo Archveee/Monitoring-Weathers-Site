@@ -146,7 +146,7 @@
         <div class="flex items-center gap-2.5 shrink-0">
             <div class="relative" @click.outside="toolsOpen = false">
                 <button type="button" @click="toolsOpen = !toolsOpen"
-                        class="h-9.5 inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs transition cursor-pointer">
+                        class="h-9.5 inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs transition cursor-pointer">
                     <svg width="14" height="14" class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     <span>Transmisi &amp; Alat</span>
                     <svg width="14" height="14" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform" :class="toolsOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -364,7 +364,7 @@
                 <div class="relative">
                     <select onchange="window.location.href = this.value"
                             aria-label="Filter Jenis Bulletin"
-                            class="h-9 appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-3 pr-8 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/70 focus:outline-hidden focus:border-sky-500 transition cursor-pointer">
+                            class="h-9 appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-3 pr-8 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-700/70 focus:outline-hidden focus:border-sky-500 transition cursor-pointer">
                         <option value="{{ route('app.ops.gts', array_merge(request()->except('page'), ['type' => 'all'])) }}"
                                 @selected($filters['type'] === 'all')>
                             Bulletin: Semua
@@ -391,7 +391,7 @@
 
                 <div class="relative" @click.outside="colsOpen = false">
                     <button type="button" @click="colsOpen = !colsOpen"
-                            class="h-9 inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/70 transition cursor-pointer">
+                            class="h-9 inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-700/70 transition cursor-pointer">
                         <svg width="14" height="14" class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"/></svg>
                         <span>Kolom</span>
                     </button>
@@ -530,7 +530,7 @@
                                 default => 'PENDING',
                             };
                         @endphp
-                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                        <tr class="hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800/40 transition-colors">
                             <td class="px-4 py-3 align-top">
                                 <input type="checkbox" value="{{ $msg->id }}" x-model="selectedIds"
                                        class="rounded border-slate-300 dark:border-slate-700 mt-0.5">
@@ -678,12 +678,12 @@
                                             <span>+ Compose SYNOP</span>
                                         </a>
                                         <a href="{{ route('app.ops.gts.create', ['type' => '4']) }}"
-                                           class="h-9 inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+                                           class="h-9 inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-700 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
                                             <span>+ METAR</span>
                                         </a>
                                         <button type="button"
                                                 @click="postAction('{{ route('app.ops.gts.sync-server') }}').then(r => { if (r) setTimeout(() => location.reload(), 900); })"
-                                                class="h-9 inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                                class="h-9 inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-700 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">
                                             <span>Tarik Log Server</span>
                                         </button>
                                     </div>

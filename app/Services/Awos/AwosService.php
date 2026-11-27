@@ -525,7 +525,7 @@ class AwosService
                 return ($val !== null && $val !== '') ? $val : $default;
             }
             if (Schema::hasColumn('settings', 'key') && Schema::hasColumn('settings', 'value')) {
-                $val = DB::table('settings')->where('key', $key)->value('value');
+                $val = DB::table('settings')->where('setting_name', $key)->value('setting_value');
 
                 return ($val !== null && $val !== '') ? $val : $default;
             }

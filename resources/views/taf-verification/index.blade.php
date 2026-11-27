@@ -6,12 +6,12 @@
 <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">TAF Verification</h1>
+            <h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100">TAF Verification</h1>
             <p class="text-sm text-slate-500">Verifikasi akurasi TAF terhadap observasi METAR/SPECI (7 parameter ICAO).</p>
         </div>
         <div class="flex items-center gap-2">
             <input type="text" id="icaoInput" value="{{ $defaultIcao ?? 'WITT' }}" maxlength="4"
-                class="w-24 uppercase rounded-lg border-slate-300 text-sm font-semibold tracking-wider"
+                class="w-24 uppercase rounded-lg border-slate-300 dark:border-slate-700 text-sm font-semibold tracking-wider"
                 placeholder="ICAO">
             <button type="button" id="btnScrape"
                 class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
@@ -25,29 +25,29 @@
 
     {{-- Form Input --}}
     <form id="verifyForm" action="{{ route('app.ops.taf.export') }}" method="POST"
-        class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         @csrf
         <input type="hidden" name="icao" id="formIcao" value="{{ $defaultIcao ?? 'WITT' }}">
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="md:col-span-2">
-                <label class="block text-sm font-medium text-slate-700 mb-1">Raw TAF</label>
+                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Raw TAF</label>
                 <textarea name="taf_raw" id="tafRaw" rows="3" required
-                    class="w-full rounded-lg border-slate-300 font-mono text-xs"
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 font-mono text-xs"
                     placeholder="TAF WITT 270500Z 2706/2806 24010KT 9999 FEW018 ..."></textarea>
             </div>
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal Referensi (UTC)</label>
+                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Tanggal Referensi (UTC)</label>
                 <input type="date" name="reference_date" id="refDate" value="{{ now('UTC')->format('Y-m-d') }}"
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
                 <p class="text-xs text-slate-400 mt-1">Digunakan untuk resolusi tanggal lintas bulan (DDHH/DDHH).</p>
             </div>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Raw METAR / SPECI (1 baris per berita)</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Raw METAR / SPECI (1 baris per berita)</label>
             <textarea name="observations_raw" id="obsRaw" rows="6" required
-                class="w-full rounded-lg border-slate-300 font-mono text-xs"
+                class="w-full rounded-lg border-slate-300 dark:border-slate-700 font-mono text-xs"
                 placeholder="METAR WITT 270600Z 24008KT 9999 FEW018 30/24 Q1010=&#10;SPECI WITT 270630Z ..."></textarea>
         </div>
 
@@ -66,36 +66,36 @@
     {{-- Hasil Verifikasi --}}
     <div id="resultSection" class="hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
                 <div class="text-xs text-slate-500">Akurasi Keseluruhan</div>
                 <div id="statOverall" class="text-3xl font-bold text-emerald-600 mt-1">0%</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
                 <div class="text-xs text-slate-500">Total Slot Observasi</div>
-                <div id="statSlots" class="text-3xl font-bold text-slate-800 mt-1">0</div>
+                <div id="statSlots" class="text-3xl font-bold text-slate-800 dark:text-slate-100 mt-1">0</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-4 md:col-span-2">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 md:col-span-2">
                 <div class="text-xs text-slate-500">Periode Validitas TAF</div>
-                <div id="statPeriod" class="text-sm font-semibold text-slate-800 mt-2">-</div>
+                <div id="statPeriod" class="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-2">-</div>
             </div>
         </div>
 
         {{-- Chart Akurasi 7 Parameter --}}
-        <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <h2 class="text-base font-semibold text-slate-800 mb-3">Akurasi per Parameter (%)</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+            <h2 class="text-base font-semibold text-slate-800 dark:text-slate-100 mb-3">Akurasi per Parameter (%)</h2>
             <div class="h-64">
                 <canvas id="accuracyChart"></canvas>
             </div>
         </div>
 
         {{-- Tabel Detail per Slot --}}
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3 border-b border-slate-200 font-semibold text-slate-800 text-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-100 text-sm">
                 Detail Skor per Slot Observasi
             </div>
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-xs">
-                    <thead class="bg-slate-50 text-slate-600">
+                    <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-600">
                         <tr>
                             <th class="px-3 py-2 text-left">Waktu (UTC)</th>
                             <th class="px-3 py-2 text-left">Tipe</th>

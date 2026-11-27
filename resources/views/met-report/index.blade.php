@@ -6,7 +6,7 @@
 <div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">MET REPORT / SPECIAL</h1>
+            <h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100">MET REPORT / SPECIAL</h1>
             <p class="text-sm text-slate-500">Penyusunan berita lokal rutin/khusus & ekspor kartu gambar PNG.</p>
         </div>
         <button type="button" id="btnAutofill"
@@ -18,104 +18,104 @@
     <div id="metAlert" class="hidden rounded-lg p-3 text-sm"></div>
 
     <form id="metForm" action="{{ route('app.ops.met-report.generate') }}" method="POST"
-        class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         @csrf
         <input type="hidden" name="output" value="image">
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">ICAO</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">ICAO</label>
                 <input type="text" name="icao" id="icao" value="{{ $defaultIcao ?? 'WITT' }}" maxlength="4" required
-                    class="w-full uppercase rounded-lg border-slate-300 text-sm font-semibold">
+                    class="w-full uppercase rounded-lg border-slate-300 dark:border-slate-700 text-sm font-semibold">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Tipe Berita</label>
-                <select name="report_type" id="report_type" class="w-full rounded-lg border-slate-300 text-sm">
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tipe Berita</label>
+                <select name="report_type" id="report_type" class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
                     <option value="MET REPORT">MET REPORT</option>
                     <option value="SPECIAL">SPECIAL</option>
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Waktu Observasi (UTC)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Waktu Observasi (UTC)</label>
                 <input type="text" name="observed_at" id="observed_at" value="{{ now('UTC')->format('dHi') }}Z" required
-                    class="w-full rounded-lg border-slate-300 text-sm font-mono">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm font-mono">
             </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Arah Angin (deg/VRB)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Arah Angin (deg/VRB)</label>
                 <input type="text" name="wind_dir" id="wind_dir" value="000" required
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Kecepatan (KT)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Kecepatan (KT)</label>
                 <input type="number" step="1" name="wind_speed" id="wind_speed" value="0" required
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Gust (KT, opsional)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Gust (KT, opsional)</label>
                 <input type="number" step="1" name="wind_gust" id="wind_gust"
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Visibility (meter)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Visibility (meter)</label>
                 <input type="number" step="50" name="visibility" id="visibility" value="10000" required
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Cuaca (Weather)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Cuaca (Weather)</label>
                 <input type="text" name="weather" id="weather" value="NSW" placeholder="NSW / TSRA / -RA"
-                    class="w-full rounded-lg border-slate-300 text-sm font-mono">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm font-mono">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Awan (Clouds)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Awan (Clouds)</label>
                 <input type="text" name="clouds" id="clouds" value="FEW018" placeholder="FEW018 SCT025"
-                    class="w-full rounded-lg border-slate-300 text-sm font-mono">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm font-mono">
             </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Suhu (°C)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Suhu (°C)</label>
                 <input type="number" step="0.1" name="temperature" id="temperature" value="28.0" required
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Titik Embun (°C)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Titik Embun (°C)</label>
                 <input type="number" step="0.1" name="dew_point" id="dew_point" value="24.0" required
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">QNH (hPa)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">QNH (hPa)</label>
                 <input type="number" step="0.1" name="qnh" id="qnh" value="1010.0" required
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">QFE (hPa, opsional)</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">QFE (hPa, opsional)</label>
                 <input type="number" step="0.1" name="qfe" id="qfe"
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Trend</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Trend</label>
                 <input type="text" name="trend" id="trend" value="NOSIG"
-                    class="w-full rounded-lg border-slate-300 text-sm font-mono">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm font-mono">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Supplementary Info</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Supplementary Info</label>
                 <input type="text" name="supplementary" id="supplementary" placeholder="Opsional"
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Nama Observer</label>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Observer</label>
                 <input type="text" name="observer_name" id="observer_name" value="{{ auth()->user()->name ?? '' }}"
-                    class="w-full rounded-lg border-slate-300 text-sm">
+                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 text-sm">
             </div>
         </div>
 

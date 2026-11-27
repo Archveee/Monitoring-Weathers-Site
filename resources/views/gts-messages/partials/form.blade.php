@@ -424,7 +424,7 @@
                                 @click="f.type_message = '{{ $code }}'"
                                 :class="f.type_message === '{{ $code }}'
                                     ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-2xs font-bold'
-                                    : 'bg-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'"
+                                    : 'bg-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:text-slate-100 dark:hover:text-slate-200 font-medium'"
                                 class="gts-tab-btn">
                             <span class="font-mono" style="font-size: 11.5px; line-height: 1.2;">{{ $meta['code'] }}</span>
                             <span class="font-mono" style="font-size: 9.5px; opacity: 0.65; margin-top: 2px;">{{ $meta['sub'] }}</span>
@@ -438,7 +438,7 @@
                         <div class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
                              style="display: inline-flex; align-items: center; border-radius: 9px; padding: 2px;">
                             <button type="button" @click="stepHour(-1)" title="Mundur 1 Jam"
-                                    class="text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition"
+                                    class="text-slate-500 hover:text-slate-900 dark:text-white dark:hover:text-white hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-800 transition"
                                     style="width: 26px; height: 28px; border-radius: 7px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
                                 &minus;
                             </button>
@@ -447,7 +447,7 @@
                                 <div class="font-mono text-slate-400" style="font-size: 9.5px;" x-text="readableLocalLabel"></div>
                             </div>
                             <button type="button" @click="stepHour(1)" title="Maju 1 Jam"
-                                    class="text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition"
+                                    class="text-slate-500 hover:text-slate-900 dark:text-white dark:hover:text-white hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-800 transition"
                                     style="width: 26px; height: 28px; border-radius: 7px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
                                 +
                             </button>
@@ -516,14 +516,14 @@
 
                     <button type="button"
                             @click="insertTemplate()"
-                            class="gts-btn-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700">
+                            class="gts-btn-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-700">
                         Template
                     </button>
 
                     <button type="button"
                             @click="applyWmoWrapper()"
                             x-show="hasContent"
-                            class="gts-btn-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                            class="gts-btn-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800">
                         Rapikan
                     </button>
                 </div>
@@ -624,7 +624,7 @@
                 <div class="border-t border-slate-100 dark:border-slate-800" style="padding-top: 10px;">
                     <button type="button"
                             @click="showRawPacket = !showRawPacket"
-                            class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                            class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:text-slate-100 dark:hover:text-slate-200"
                             style="width: 100%; background: none; border: none; padding: 0; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
                         <span>Pratinjau Paket Transmisi (ZCZC)</span>
                         <span x-text="showRawPacket ? 'Sembunyikan' : 'Lihat'"></span>
@@ -655,7 +655,7 @@
 
                 <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px;">
                     <button type="submit" name="send_immediately" value="0"
-                            class="gts-btn-secondary border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700">
+                            class="gts-btn-secondary border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-700">
                         {{ $isEdit ? 'Simpan Saja' : 'Simpan ke Antrian' }}
                     </button>
 

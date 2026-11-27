@@ -7,12 +7,12 @@
     {{-- Header --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Observer on Duty</h1>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Observer on Duty</h1>
             <p class="text-sm text-slate-500">Pencatatan dan riwayat petugas jaga observasi harian (UTC).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('app.ops.observer.export-csv', ['month' => $month]) }}"
-               class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+               class="inline-flex items-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800/60">
                 Export CSV
             </a>
             <button type="button" onclick="openDutyModal()"
@@ -41,47 +41,47 @@
 
     {{-- Status Hari Ini + Ringkasan Bulan --}}
     <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:col-span-2">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm md:col-span-2">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Hari Ini ({{ $state['date'] }} UTC)</span>
                 <span class="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-700">{{ $state['period_label'] }}</span>
             </div>
             <div class="mt-3 grid grid-cols-2 gap-3">
-                <div class="rounded-lg bg-slate-50 p-3">
+                <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3">
                     <div class="text-xs text-slate-500">Periode 1 (00–12 UTC)</div>
-                    <div class="mt-1 font-semibold text-slate-900">{{ $state['observer_1_name'] ?? 'Belum diisi' }}</div>
+                    <div class="mt-1 font-semibold text-slate-900 dark:text-white">{{ $state['observer_1_name'] ?? 'Belum diisi' }}</div>
                 </div>
-                <div class="rounded-lg bg-slate-50 p-3">
+                <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3">
                     <div class="text-xs text-slate-500">Periode 2 (12–24 UTC)</div>
-                    <div class="mt-1 font-semibold text-slate-900">{{ $state['observer_2_name'] ?? 'Belum diisi' }}</div>
+                    <div class="mt-1 font-semibold text-slate-900 dark:text-white">{{ $state['observer_2_name'] ?? 'Belum diisi' }}</div>
                 </div>
             </div>
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
             <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tercatat ({{ $month }})</div>
-            <div class="mt-2 text-2xl font-bold text-slate-900">{{ $stats['total_days'] }} Hari</div>
+            <div class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{{ $stats['total_days'] }} Hari</div>
             <div class="mt-1 text-xs text-slate-500">Lengkap 2 shift: {{ $stats['complete_days'] }} hari</div>
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
             <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Keterisian Shift</div>
-            <div class="mt-2 text-sm text-slate-700">Periode 1: <strong>{{ $stats['shift1_filled'] }}</strong></div>
-            <div class="mt-1 text-sm text-slate-700">Periode 2: <strong>{{ $stats['shift2_filled'] }}</strong></div>
+            <div class="mt-2 text-sm text-slate-700 dark:text-slate-300">Periode 1: <strong>{{ $stats['shift1_filled'] }}</strong></div>
+            <div class="mt-1 text-sm text-slate-700 dark:text-slate-300">Periode 2: <strong>{{ $stats['shift2_filled'] }}</strong></div>
         </div>
     </div>
 
     {{-- Filter --}}
-    <form method="GET" action="{{ route('app.ops.observer') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <form method="GET" action="{{ route('app.ops.observer') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
         <div>
             <label for="month" class="block text-xs font-medium text-slate-600">Bulan</label>
             <input type="month" id="month" name="month" value="{{ $month }}"
-                   class="mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
+                   class="mt-1 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
         </div>
         <div>
             <label for="observer_id" class="block text-xs font-medium text-slate-600">Filter Observer</label>
             <select id="observer_id" name="observer_id"
-                    class="mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
+                    class="mt-1 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
                 <option value="">Semua Observer</option>
                 @foreach ($observers as $id => $name)
                     <option value="{{ $id }}" @selected((string) $observerFilter === (string) $id)>{{ $name }}</option>
@@ -94,10 +94,10 @@
     </form>
 
     {{-- Tabel Riwayat --}}
-    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <thead class="bg-slate-50 dark:bg-slate-800/60 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
                     <tr>
                         <th class="px-4 py-3">Tanggal (UTC)</th>
                         <th class="px-4 py-3">Periode 1 (00:00–11:59 UTC)</th>
@@ -113,10 +113,10 @@
                             $obs2 = $duty->observer_2 ? ($observers[(string) $duty->observer_2] ?? "Observer #{$duty->observer_2}") : null;
                             $isComplete = $duty->observer_1 && $duty->observer_2;
                         @endphp
-                        <tr class="hover:bg-slate-50">
-                            <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900">{{ $duty->date }}</td>
-                            <td class="px-4 py-3 text-slate-700">{{ $obs1 ?? '—' }}</td>
-                            <td class="px-4 py-3 text-slate-700">{{ $obs2 ?? '—' }}</td>
+                        <tr class="hover:bg-slate-50 dark:bg-slate-800/60">
+                            <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900 dark:text-white">{{ $duty->date }}</td>
+                            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ $obs1 ?? '—' }}</td>
+                            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ $obs2 ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 @if ($isComplete)
                                     <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Lengkap</span>
@@ -151,7 +151,7 @@
             </table>
         </div>
         @if ($duties->hasPages())
-            <div class="border-t border-slate-200 px-4 py-3">
+            <div class="border-t border-slate-200 dark:border-slate-800 px-4 py-3">
                 {{ $duties->links() }}
             </div>
         @endif
@@ -160,9 +160,9 @@
 
 {{-- Modal Tambah / Edit --}}
 <div id="dutyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+    <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 p-6 shadow-xl">
         <div class="flex items-center justify-between">
-            <h2 id="dutyModalTitle" class="text-lg font-semibold text-slate-900">Catat Observer on Duty</h2>
+            <h2 id="dutyModalTitle" class="text-lg font-semibold text-slate-900 dark:text-white">Catat Observer on Duty</h2>
             <button type="button" onclick="closeDutyModal()" class="text-slate-400 hover:text-slate-600">&times;</button>
         </div>
 
@@ -171,15 +171,15 @@
             <input type="hidden" name="_method" id="dutyFormMethod" value="POST">
 
             <div>
-                <label for="modal_date" class="block text-sm font-medium text-slate-700">Tanggal (UTC)</label>
+                <label for="modal_date" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Tanggal (UTC)</label>
                 <input type="date" id="modal_date" name="date" required value="{{ $state['date'] }}"
-                       class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
+                       class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
             </div>
 
             <div>
-                <label for="modal_observer_1" class="block text-sm font-medium text-slate-700">Periode 1 (00:00–11:59 UTC)</label>
+                <label for="modal_observer_1" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Periode 1 (00:00–11:59 UTC)</label>
                 <select id="modal_observer_1" name="observer_1"
-                        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
+                        class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
                     <option value="">-- Belum dipilih --</option>
                     @foreach ($observers as $id => $name)
                         <option value="{{ $id }}">{{ $name }}</option>
@@ -188,9 +188,9 @@
             </div>
 
             <div>
-                <label for="modal_observer_2" class="block text-sm font-medium text-slate-700">Periode 2 (12:00–23:59 UTC)</label>
+                <label for="modal_observer_2" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Periode 2 (12:00–23:59 UTC)</label>
                 <select id="modal_observer_2" name="observer_2"
-                        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
+                        class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none">
                     <option value="">-- Belum dipilih --</option>
                     @foreach ($observers as $id => $name)
                         <option value="{{ $id }}">{{ $name }}</option>
@@ -200,7 +200,7 @@
 
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeDutyModal()"
-                        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                        class="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800/60">
                     Batal
                 </button>
                 <button type="submit"

@@ -6,7 +6,7 @@
 <div class="space-y-6">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Monitoring GTS</h1>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Monitoring GTS</h1>
             <p class="text-sm text-slate-500">Pemantauan pengiriman sandi SYNOP, METAR, dan TAF berbasis waktu UTC.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -18,7 +18,7 @@
                 </button>
             </form>
             <a href="{{ route('app.ops.gts') }}"
-               class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+               class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800/60">
                 Kelola GTS Messages
             </a>
         </div>
@@ -31,16 +31,16 @@
     @endif
 
     {{-- Filter Tanggal & Bulan --}}
-    <form method="GET" action="{{ route('app.mon.gts') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <form method="GET" action="{{ route('app.mon.gts') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
         <div>
             <label for="date" class="block text-xs font-medium text-slate-600">Tanggal Matriks (UTC)</label>
             <input type="date" id="date" name="date" value="{{ $selectedDate }}"
-                   class="mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                   class="mt-1 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
         </div>
         <div>
             <label for="month" class="block text-xs font-medium text-slate-600">Bulan Rekap</label>
             <input type="month" id="month" name="month" value="{{ $selectedMonth }}"
-                   class="mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                   class="mt-1 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
         </div>
         <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900">
             Tampilkan
@@ -49,33 +49,33 @@
 
     {{-- Ringkasan --}}
     <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
             <div class="text-xs font-semibold uppercase text-emerald-600">Terkirim (✓)</div>
             <div class="mt-1 text-2xl font-bold text-emerald-700">{{ $summary['sent'] }}</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
             <div class="text-xs font-semibold uppercase text-amber-600">Belum Terkirim (!)</div>
             <div class="mt-1 text-2xl font-bold text-amber-700">{{ $summary['failed'] }}</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
             <div class="text-xs font-semibold uppercase text-rose-600">Missing (✗)</div>
             <div class="mt-1 text-2xl font-bold text-rose-700">{{ $summary['missing'] }}</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
             <div class="text-xs font-semibold uppercase text-slate-500">Belum Jatuh Tempo (•)</div>
-            <div class="mt-1 text-2xl font-bold text-slate-700">{{ $summary['pending'] }}</div>
+            <div class="mt-1 text-2xl font-bold text-slate-700 dark:text-slate-300">{{ $summary['pending'] }}</div>
         </div>
     </div>
 
     {{-- Matriks 24 Jam --}}
-    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-200 px-4 py-3">
-            <h2 class="font-semibold text-slate-900">Matriks Pengiriman GTS — {{ $matrix['date'] }} (UTC)</h2>
+    <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div class="border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+            <h2 class="font-semibold text-slate-900 dark:text-white">Matriks Pengiriman GTS — {{ $matrix['date'] }} (UTC)</h2>
             <p class="text-xs text-slate-500">Klik sel yang memiliki data untuk melihat detail sandi GTS.</p>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-center text-xs">
-                <thead class="bg-slate-50 font-semibold text-slate-600">
+                <thead class="bg-slate-50 dark:bg-slate-800/60 font-semibold text-slate-600">
                     <tr>
                         <th class="px-3 py-2 text-left">Jenis</th>
                         @for ($h = 0; $h < 24; $h++)
@@ -86,7 +86,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @foreach ($matrix['rows'] as $row)
                         <tr>
-                            <td class="px-3 py-2.5 text-left font-bold text-slate-800">{{ $row['type'] }}</td>
+                            <td class="px-3 py-2.5 text-left font-bold text-slate-800 dark:text-slate-100">{{ $row['type'] }}</td>
                             @foreach ($row['slots'] as $slot)
                                 @php
                                     $cls = match ($slot['status']) {
@@ -118,13 +118,13 @@
     </div>
 
     {{-- Rekap Bulanan --}}
-    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-200 px-4 py-3">
-            <h2 class="font-semibold text-slate-900">Riwayat Monitoring Bulanan ({{ $selectedMonth }})</h2>
+    <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div class="border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+            <h2 class="font-semibold text-slate-900 dark:text-white">Riwayat Monitoring Bulanan ({{ $selectedMonth }})</h2>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
+                <thead class="bg-slate-50 dark:bg-slate-800/60 text-left text-xs font-semibold uppercase text-slate-600">
                     <tr>
                         <th class="px-4 py-3">Tanggal</th>
                         <th class="px-4 py-3">SYNOP Missing</th>
@@ -139,22 +139,22 @@
                             $d = $item->date instanceof \DateTimeInterface ? $item->date->format('Y-m-d') : (string) $item->date;
                             $lateCount = count($item->sinoptik_late_hours ?? []) + count($item->metar_late_hours ?? []) + count($item->taf_late_hours ?? []);
                         @endphp
-                        <tr class="hover:bg-slate-50">
+                        <tr class="hover:bg-slate-50 dark:bg-slate-800/60">
                             <td class="px-4 py-3 font-medium">
                                 <a href="{{ route('app.mon.gts', ['date' => $d, 'month' => $selectedMonth]) }}" class="text-sky-600 hover:underline">
                                     {{ $d }}
                                 </a>
                             </td>
-                            <td class="px-4 py-3 text-xs text-slate-700">
+                            <td class="px-4 py-3 text-xs text-slate-700 dark:text-slate-300">
                                 {{ empty($item->sinoptik_missing_hours) ? 'Lengkap' : implode(', ', $item->sinoptik_missing_hours) . ' UTC' }}
                             </td>
-                            <td class="px-4 py-3 text-xs text-slate-700">
+                            <td class="px-4 py-3 text-xs text-slate-700 dark:text-slate-300">
                                 {{ empty($item->metar_missing_hours) ? 'Lengkap' : implode(', ', $item->metar_missing_hours) . ' UTC' }}
                             </td>
-                            <td class="px-4 py-3 text-xs text-slate-700">
+                            <td class="px-4 py-3 text-xs text-slate-700 dark:text-slate-300">
                                 {{ empty($item->taf_missing_hours) ? 'Lengkap' : implode(', ', $item->taf_missing_hours) . ' UTC' }}
                             </td>
-                            <td class="px-4 py-3 text-xs text-slate-700">{{ $lateCount }} pesan</td>
+                            <td class="px-4 py-3 text-xs text-slate-700 dark:text-slate-300">{{ $lateCount }} pesan</td>
                         </tr>
                     @empty
                         <tr>
@@ -171,9 +171,9 @@
 
 {{-- Modal Detail Sandi GTS --}}
 <div id="gtsDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+    <div class="w-full max-w-lg rounded-xl bg-white dark:bg-slate-900 p-6 shadow-xl">
         <div class="flex items-center justify-between">
-            <h3 id="gtsDetailTitle" class="text-lg font-semibold text-slate-900">Detail Sandi GTS</h3>
+            <h3 id="gtsDetailTitle" class="text-lg font-semibold text-slate-900 dark:text-white">Detail Sandi GTS</h3>
             <button type="button" onclick="closeGtsDetail()" class="text-slate-400 hover:text-slate-600">&times;</button>
         </div>
         <div class="mt-3 space-y-2 text-xs text-slate-600">

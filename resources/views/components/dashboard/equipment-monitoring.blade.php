@@ -37,7 +37,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             <template x-for="item in items" :key="item.id">
-                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 p-4 flex flex-col justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 transition">
+                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 p-4 flex flex-col justify-between gap-3 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-700 transition">
                     <div class="flex items-start gap-3">
                         <img :src="item.image_url"
                              :onerror="'this.onerror=null;this.src=\'' + item.fallback_url + '\''"
@@ -52,7 +52,7 @@
                                         'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-300': item.tone === 'emerald',
                                         'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-300': item.tone === 'amber',
                                         'bg-rose-500/15 text-rose-700 border-rose-500/30 dark:text-rose-400': item.tone === 'rose',
-                                        'bg-slate-500/15 text-slate-700 border-slate-500/30 dark:text-slate-300': item.tone === 'slate'
+                                        'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30 dark:text-slate-300': item.tone === 'slate'
                                       }"
                                       class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold">
                                     <span :class="{

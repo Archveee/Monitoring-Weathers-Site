@@ -28,17 +28,22 @@
             const isDark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.classList.toggle('dark', isDark);
         },
+        cycleTheme() {
+            const order = ['light', 'dark', 'auto'];
+            const next = order[(order.indexOf(this.theme) + 1) % order.length];
+            this.setTheme(next);
+        },
         updateClocks() {
             const now = new Date();
             this.utcTime = now.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false }) + ' UTC';
-            this.wibTime = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }) + ' WIB';
+            this.wibTime = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour12: false }) + ' WIB';
         }
     }"
     x-init="
         updateClocks();
         setInterval(() => updateClocks(), 1000);
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-            if (theme === 'auto') setTheme('auto');
+            if (this.theme === 'auto') this.setTheme('auto');
         });
     "
     class="min-h-screen flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-sky-500 selection:text-white">
@@ -47,15 +52,16 @@
     <header class="sticky top-0 z-40 h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
         <div class="h-full px-4 lg:px-6 flex items-center justify-between gap-4">
             {{-- Kiri: Toggle Mobile + Brand + Jam Operasional --}}
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-4 min-w-0">
                 <button type="button" @click="sidebarOpen = !sidebarOpen"
-                        class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer">
+                        aria-label="Toggle Menu"
+                        class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition cursor-pointer">
                     <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
 
-                <a href="{{ route('app.dashboard') }}" class="flex items-center gap-3">
+                <a href="{{ route('app.dashboard') }}" class="flex items-center gap-3 shrink-0">
                     <div class="w-9 h-9 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-sm text-white shadow-sm shadow-sky-500/30">
                         BM
                     </div>
@@ -66,7 +72,7 @@
                 </a>
 
                 {{-- Jam Real-time UTC & WIB --}}
-                <div class="hidden sm:flex items-center gap-2 ml-4 pl-4 border-l border-slate-200 dark:border-slate-800">
+                <div class="hidden sm:flex items-center gap-2 ml-2 pl-4 border-l border-slate-200 dark:border-slate-800">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/25 font-mono text-xs font-semibold text-sky-700 dark:text-sky-400">
                         <svg width="14" height="14" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -78,21 +84,32 @@
                 </div>
             </div>
 
-            {{-- Kanan: Theme Switcher + User + Logout --}}
-            <div class="flex items-center gap-3 sm:gap-4">
-                <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-0.5 text-xs">
-                    <button type="button" @click="setTheme('light')"
-                            :class="theme === 'light' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'"
-                            class="px-2.5 py-1 rounded-lg font-medium transition cursor-pointer">Light</button>
-                    <button type="button" @click="setTheme('dark')"
-                            :class="theme === 'dark' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'"
-                            class="px-2.5 py-1 rounded-lg font-medium transition cursor-pointer">Dark</button>
-                    <button type="button" @click="setTheme('auto')"
-                            :class="theme === 'auto' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'"
-                            class="px-2.5 py-1 rounded-lg font-medium transition cursor-pointer">Auto</button>
-                </div>
+            {{-- Kanan: Single Cycle Theme Button + User + Logout --}}
+            <div class="flex items-center gap-3 shrink-0">
+                <button type="button"
+                        @click="cycleTheme()"
+                        :title="theme === 'light' ? 'Tema: Terang (Klik untuk Gelap)' : (theme === 'dark' ? 'Tema: Gelap (Klik untuk Otomatis)' : 'Tema: Otomatis Sistem (Klik untuk Terang)')"
+                        aria-label="Ganti Tema Tampilan"
+                        class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer">
+                    {{-- Ikon Light (Matahari) --}}
+                    <svg x-show="theme === 'light'" x-cloak width="16" height="16" class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
 
-                <div class="hidden md:block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    {{-- Ikon Dark (Bulan) --}}
+                    <svg x-show="theme === 'dark'" x-cloak width="16" height="16" class="w-4 h-4 text-sky-500 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+
+                    {{-- Ikon Auto (Monitor Sistem) --}}
+                    <svg x-show="theme === 'auto'" x-cloak width="16" height="16" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                </button>
+
+                <div class="hidden md:block h-5 w-px bg-slate-200 dark:bg-slate-800"></div>
+
+                <div class="hidden md:block text-xs font-medium text-slate-600 dark:text-slate-300 truncate max-w-[180px]">
                     {{ auth()->user()->name ?? 'Observer' }}
                 </div>
 
@@ -119,6 +136,14 @@
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
                class="fixed lg:sticky top-16 left-0 z-30 w-64 h-[calc(100vh-4rem)] shrink-0 overflow-y-auto border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 px-3 py-5 transition-transform duration-200">
             @php
+                $user = auth()->user();
+                $userRole = $user?->role;
+                $isAdmin = $user && (
+                    (method_exists($user, 'isAdmin') && $user->isAdmin()) ||
+                    (method_exists($user, 'hasRole') && $user->hasRole('admin')) ||
+                    (($userRole instanceof \BackedEnum ? $userRole->value : $userRole) === 'admin')
+                );
+
                 $navGroups = [
                     'DASHBOARD' => [
                         [
@@ -205,7 +230,10 @@
                             'icon'  => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>',
                         ],
                     ],
-                    'SISTEM' => [
+                ];
+
+                if ($isAdmin) {
+                    $navGroups['SISTEM'] = [
                         [
                             'label' => 'Master Peralatan',
                             'route' => 'app.sys.peralatan',
@@ -221,8 +249,13 @@
                             'route' => 'app.sys.settings',
                             'icon'  => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke-width="1.75"/>',
                         ],
-                    ],
-                ];
+                        [
+                            'label' => 'Backup Database',
+                            'route' => 'app.sys.backup',
+                            'icon'  => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>',
+                        ],
+                    ];
+                }
             @endphp
 
             <nav class="space-y-6">
@@ -274,5 +307,3 @@
     </div>
 </body>
 </html>
-
-FT26319GXRC3

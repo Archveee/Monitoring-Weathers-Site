@@ -4,13 +4,20 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AwsController;
 use App\Http\Controllers\AwsMaritimController;
 use App\Http\Controllers\AwosController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\CctvController;
+use App\Http\Controllers\CitraCuacaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataCuacaHarianController;
 use App\Http\Controllers\GtsMessageController;
+use App\Http\Controllers\MetReportController;
+use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\ObserverDutyController;
 use App\Http\Controllers\PeralatanController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SinoptikController;
-use App\Http\Controllers\MonitoringController;
+use App\Http\Controllers\TafVerificationController;
+use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('app.dashboard'));
@@ -124,29 +131,26 @@ Route::prefix('app')->name('app.')->middleware('auth')->group(function () {
         Route::get('/export-csv', [ObserverDutyController::class, 'exportCsv'])->name('.export-csv');
     });
 
+    // Modul TAF Verification
+    Route::prefix('operasional/taf-verification')->name('ops.taf')->group(function () {
+        Route::get('/', [TafVerificationController::class, 'index']);
+        Route::post('/scrape', [TafVerificationController::class, 'scrape'])->name('.scrape');
+        Route::post('/verify', [TafVerificationController::class, 'verify'])->name('.verify');
+        Route::post('/export', [TafVerificationController::class, 'export'])->name('.export');
+    });
+
+    // Modul MET REPORT
+    Route::prefix('operasional/met-report')->name('ops.met-report')->group(function () {
+        Route::get('/', [MetReportController::class, 'index']);
+        Route::get('/autofill', [MetReportController::class, 'autofill'])->name('.autofill');
+        Route::post('/generate', [MetReportController::class, 'generate'])->name('.generate');
+    });
+
     // Modul Monitoring Peralatan
     Route::prefix('monitoring/peralatan')->name('mon.peralatan')->group(function () {
         Route::get('/', [PeralatanController::class, 'monitoring']);
         Route::post('/{peralatan}/touch', [PeralatanController::class, 'touchUpdate'])->name('.touch');
     });
-
-    // Modul Master Data Peralatan
-    Route::prefix('sistem/peralatan')->name('sys.peralatan')->group(function () {
-        Route::get('/', [PeralatanController::class, 'index']);
-        Route::post('/', [PeralatanController::class, 'store'])->name('.store');
-        Route::put('/{peralatan}', [PeralatanController::class, 'update'])->name('.update');
-        Route::delete('/{peralatan}', [PeralatanController::class, 'destroy'])->name('.destroy');
-        Route::get('/export-csv', [PeralatanController::class, 'exportCsv'])->name('.export-csv');
-    });
-
-    Route::view('/operasional/taf-verification', 'modules.placeholder', ['group' => 'Operasional', 'title' => 'TAF Verification'])->name('ops.taf');
-    Route::view('/operasional/met-report', 'modules.placeholder', ['group' => 'Operasional', 'title' => 'MET REPORT'])->name('ops.met-report');
-    Route::view('/monitoring/sinoptik', 'modules.placeholder', ['group' => 'Monitoring', 'title' => 'Monitoring Sinoptik'])->name('mon.sinoptik');
-    Route::view('/monitoring/gts', 'modules.placeholder', ['group' => 'Monitoring', 'title' => 'Monitoring GTS'])->name('mon.gts');
-    Route::view('/visualisasi/citra-cuaca', 'modules.placeholder', ['group' => 'Visualisasi', 'title' => 'Citra Cuaca'])->name('vis.citra');
-    Route::view('/visualisasi/cctv', 'modules.placeholder', ['group' => 'Visualisasi', 'title' => 'CCTV Stasiun'])->name('vis.cctv');
-    Route::view('/sistem/users', 'modules.placeholder', ['group' => 'Sistem', 'title' => 'Manajemen Pengguna & Role'])->name('sys.users');
-    Route::view('/sistem/settings', 'modules.placeholder', ['group' => 'Sistem', 'title' => 'Pengaturan Sistem'])->name('sys.settings');
 
     // Modul Monitoring Sinoptik
     Route::prefix('monitoring/sinoptik')->name('mon.sinoptik')->group(function () {
@@ -160,4 +164,55 @@ Route::prefix('app')->name('app.')->middleware('auth')->group(function () {
         Route::post('/sync', [MonitoringController::class, 'syncGts'])->name('.sync');
     });
 
+    // Modul Visualisasi: Citra Cuaca
+    Route::prefix('visualisasi/citra-cuaca')->name('vis.citra')->group(function () {
+        Route::get('/', [CitraCuacaController::class, 'index']);
+        Route::post('/refresh', [CitraCuacaController::class, 'refresh'])->name('.refresh');
+    });
+
+    // Modul Visualisasi: CCTV Stasiun
+    Route::prefix('visualisasi/cctv')->name('vis.cctv')->group(function () {
+        Route::get('/', [CctvController::class, 'index']);
+        Route::get('/snapshot/{channel}', [CctvController::class, 'snapshot'])->name('.snapshot');
+        Route::get('/weather-overlay', [CctvController::class, 'weatherOverlay'])->name('.weather');
+    });
+
+    // Khusus Administrator
+    Route::middleware('role:admin')->group(function () {
+        // Modul Master Data Peralatan
+        Route::prefix('sistem/peralatan')->name('sys.peralatan')->group(function () {
+            Route::get('/', [PeralatanController::class, 'index']);
+            Route::post('/', [PeralatanController::class, 'store'])->name('.store');
+            Route::put('/{peralatan}', [PeralatanController::class, 'update'])->name('.update');
+            Route::delete('/{peralatan}', [PeralatanController::class, 'destroy'])->name('.destroy');
+            Route::get('/export-csv', [PeralatanController::class, 'exportCsv'])->name('.export-csv');
+        });
+
+        // Modul Pengaturan Sistem
+        Route::prefix('sistem/settings')->name('sys.settings')->group(function () {
+            Route::get('/', [SettingsController::class, 'index']);
+            Route::put('/', [SettingsController::class, 'update'])->name('.update');
+            Route::post('/test-bmkgsatu', [SettingsController::class, 'testBmkgsatu'])->name('.test-bmkgsatu');
+        });
+
+        // Modul Manajemen Pengguna & Role
+        Route::prefix('sistem/users')->name('sys.users')->group(function () {
+            Route::get('/', [UserManagementController::class, 'index']);
+            Route::post('/', [UserManagementController::class, 'store'])->name('.store');
+            Route::put('/{user}', [UserManagementController::class, 'update'])->name('.update');
+            Route::delete('/{user}', [UserManagementController::class, 'destroy'])->name('.destroy');
+        });
+
+        // Modul Backup Database
+        Route::prefix('sistem/backup')->name('sys.backup')->group(function () {
+            Route::get('/', [BackupController::class, 'index']);
+            Route::post('/run', [BackupController::class, 'run'])->name('.run');
+            Route::get('/download/{filename}', [BackupController::class, 'download'])
+                ->where('filename', '[A-Za-z0-9._-]+')
+                ->name('.download');
+            Route::delete('/{filename}', [BackupController::class, 'destroy'])
+                ->where('filename', '[A-Za-z0-9._-]+')
+                ->name('.destroy');
+        });
+    });
 });
