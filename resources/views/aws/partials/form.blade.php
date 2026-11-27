@@ -17,8 +17,8 @@
         'temp_dewpoint_c_tdtdtd' => (string) old('temp_dewpoint_c_tdtdtd', $aws->temp_dewpoint_c_tdtdtd ?? ''),
         'relative_humidity_pc' => (string) old('relative_humidity_pc', $aws->relative_humidity_pc ?? ''),
         'rainfall_last_mm' => (string) old('rainfall_last_mm', $aws->rainfall_last_mm ?? ''),
-        'temp_min_c_txtxtx' => (string) old('temp_min_c_txtxtx', $aws->temp_min_c_txtxtx ?? ''),
-        'temp_max_c_tntntn' => (string) old('temp_max_c_tntntn', $aws->temp_max_c_tntntn ?? ''),
+        'temp_max_c_txtxtx' => (string) old('temp_max_c_txtxtx', $aws->temp_max_c_txtxtx ?? ''),
+        'temp_min_c_tntntn' => (string) old('temp_min_c_tntntn', $aws->temp_min_c_tntntn ?? ''),
     ];
 @endphp
 
@@ -166,12 +166,12 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Suhu Maks TX (°C)</label>
-                    <input type="number" step="0.1" name="temp_min_c_txtxtx" x-model="f.temp_min_c_txtxtx"
+                    <input type="number" step="0.1" name="temp_max_c_txtxtx" x-model="f.temp_max_c_txtxtx"
                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Suhu Min TN (°C)</label>
-                    <input type="number" step="0.1" name="temp_max_c_tntntn" x-model="f.temp_max_c_tntntn"
+                    <input type="number" step="0.1" name="temp_min_c_tntntn" x-model="f.temp_min_c_tntntn"
                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
                 </div>
             </div>

@@ -5,9 +5,12 @@ use App\Http\Controllers\AwsController;
 use App\Http\Controllers\AwsMaritimController;
 use App\Http\Controllers\AwosController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\GtsMessageController;
 use App\Http\Controllers\DataCuacaHarianController;
+use App\Http\Controllers\GtsMessageController;
+use App\Http\Controllers\ObserverDutyController;
+use App\Http\Controllers\PeralatanController;
 use App\Http\Controllers\SinoptikController;
+use App\Http\Controllers\MonitoringController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('app.dashboard'));
@@ -94,8 +97,8 @@ Route::prefix('app')->name('app.')->middleware('auth')->group(function () {
         Route::put('/{awsMaritim}', [AwsMaritimController::class, 'update'])->name('.update');
         Route::delete('/{awsMaritim}', [AwsMaritimController::class, 'destroy'])->name('.destroy');
     });
-    
-    
+
+    // Modul GTS Messages
     Route::prefix('operasional/gts-messages')->name('ops.gts')->group(function () {
         Route::get('/', [GtsMessageController::class, 'index']);
         Route::get('/create', [GtsMessageController::class, 'create'])->name('.create');
@@ -112,15 +115,49 @@ Route::prefix('app')->name('app.')->middleware('auth')->group(function () {
         Route::post('/{gtsMessage}/send', [GtsMessageController::class, 'sendNow'])->name('.send');
     });
 
-    Route::view('/operasional/observer-duty', 'modules.placeholder', ['group' => 'Operasional', 'title' => 'Observer on Duty'])->name('ops.observer');
+    // Modul Observer on Duty
+    Route::prefix('operasional/observer-duty')->name('ops.observer')->group(function () {
+        Route::get('/', [ObserverDutyController::class, 'index']);
+        Route::post('/', [ObserverDutyController::class, 'store'])->name('.store');
+        Route::put('/{observerDuty}', [ObserverDutyController::class, 'update'])->name('.update');
+        Route::delete('/{observerDuty}', [ObserverDutyController::class, 'destroy'])->name('.destroy');
+        Route::get('/export-csv', [ObserverDutyController::class, 'exportCsv'])->name('.export-csv');
+    });
+
+    // Modul Monitoring Peralatan
+    Route::prefix('monitoring/peralatan')->name('mon.peralatan')->group(function () {
+        Route::get('/', [PeralatanController::class, 'monitoring']);
+        Route::post('/{peralatan}/touch', [PeralatanController::class, 'touchUpdate'])->name('.touch');
+    });
+
+    // Modul Master Data Peralatan
+    Route::prefix('sistem/peralatan')->name('sys.peralatan')->group(function () {
+        Route::get('/', [PeralatanController::class, 'index']);
+        Route::post('/', [PeralatanController::class, 'store'])->name('.store');
+        Route::put('/{peralatan}', [PeralatanController::class, 'update'])->name('.update');
+        Route::delete('/{peralatan}', [PeralatanController::class, 'destroy'])->name('.destroy');
+        Route::get('/export-csv', [PeralatanController::class, 'exportCsv'])->name('.export-csv');
+    });
+
     Route::view('/operasional/taf-verification', 'modules.placeholder', ['group' => 'Operasional', 'title' => 'TAF Verification'])->name('ops.taf');
     Route::view('/operasional/met-report', 'modules.placeholder', ['group' => 'Operasional', 'title' => 'MET REPORT'])->name('ops.met-report');
     Route::view('/monitoring/sinoptik', 'modules.placeholder', ['group' => 'Monitoring', 'title' => 'Monitoring Sinoptik'])->name('mon.sinoptik');
     Route::view('/monitoring/gts', 'modules.placeholder', ['group' => 'Monitoring', 'title' => 'Monitoring GTS'])->name('mon.gts');
-    Route::view('/monitoring/peralatan', 'modules.placeholder', ['group' => 'Monitoring', 'title' => 'Monitoring Peralatan'])->name('mon.peralatan');
     Route::view('/visualisasi/citra-cuaca', 'modules.placeholder', ['group' => 'Visualisasi', 'title' => 'Citra Cuaca'])->name('vis.citra');
     Route::view('/visualisasi/cctv', 'modules.placeholder', ['group' => 'Visualisasi', 'title' => 'CCTV Stasiun'])->name('vis.cctv');
-    Route::view('/sistem/peralatan', 'modules.placeholder', ['group' => 'Master Data', 'title' => 'Master Data Peralatan'])->name('sys.peralatan');
     Route::view('/sistem/users', 'modules.placeholder', ['group' => 'Sistem', 'title' => 'Manajemen Pengguna & Role'])->name('sys.users');
     Route::view('/sistem/settings', 'modules.placeholder', ['group' => 'Sistem', 'title' => 'Pengaturan Sistem'])->name('sys.settings');
+
+    // Modul Monitoring Sinoptik
+    Route::prefix('monitoring/sinoptik')->name('mon.sinoptik')->group(function () {
+        Route::get('/', [MonitoringController::class, 'sinoptik']);
+        Route::post('/sync', [MonitoringController::class, 'syncSinoptik'])->name('.sync');
+    });
+
+    // Modul Monitoring GTS
+    Route::prefix('monitoring/gts')->name('mon.gts')->group(function () {
+        Route::get('/', [MonitoringController::class, 'gts']);
+        Route::post('/sync', [MonitoringController::class, 'syncGts'])->name('.sync');
+    });
+
 });
