@@ -2,31 +2,38 @@
 @section('title', 'Compose GTS Bulletin')
 
 @section('content')
-<div style="display: flex; flex-direction: column; gap: 1rem;">
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
-        <div style="display: flex; align-items: center; gap: 0.65rem;">
-            <a href="{{ route('app.ops.gts') }}"
-               title="Kembali ke GTS Messages"
-               class="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-sky-500 transition"
-               style="width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; font-weight: 600;">
-                &larr;
-            </a>
-            <div>
-                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                    <h1 class="text-slate-900 dark:text-white" style="font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: -0.01em;">
-                        Compose Bulletin GTS
-                    </h1>
-                    <span class="bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 font-mono"
-                          style="padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
-                        WMO {{ $station['wmo_id'] }} &middot; {{ $station['icao'] }}
-                    </span>
+<div class="space-y-4 pb-10">
+    {{-- Page Header Banner --}}
+    <div class="relative overflow-hidden rounded-2xl border border-sky-200/80 dark:border-slate-800 bg-gradient-to-br from-white via-sky-50/50 to-indigo-50/60 dark:from-slate-900 dark:via-sky-950/25 dark:to-indigo-950/30 p-4 sm:p-5 shadow-xs">
+        <div class="h-1 w-full bg-gradient-to-r from-sky-500 via-cyan-400 to-indigo-500 absolute top-0 left-0"></div>
+        <div class="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-sky-500/15 blur-3xl"></div>
+
+        <div class="relative flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <a href="{{ route('app.ops.gts') }}"
+                   title="Kembali ke GTS Messages"
+                   class="w-9 h-9 rounded-xl border border-sky-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-300 hover:-translate-x-0.5 inline-flex items-center justify-center text-sm font-bold shadow-2xs transition-all">
+                    &larr;
+                </a>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-900 to-indigo-900 dark:from-white dark:via-sky-200 dark:to-indigo-200 bg-clip-text text-transparent">
+                            Compose Bulletin GTS
+                        </h1>
+                        <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                            WMO {{ $station['wmo_id'] }} &middot; {{ $station['icao'] }}
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        Susun sandi meteorologi WMO otomatis dari data observasi atau manual sebelum dikirim ke BMKG Satu
+                    </p>
                 </div>
             </div>
-        </div>
 
-        <span class="text-slate-400 font-mono" style="font-size: 11px;">
-            WMO-FM12 / ICAO ANNEX 3
-        </span>
+            <span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
+                WMO-FM12 / ICAO ANNEX 3
+            </span>
+        </div>
     </div>
 
     <form method="POST" action="{{ route('app.ops.gts.store') }}">

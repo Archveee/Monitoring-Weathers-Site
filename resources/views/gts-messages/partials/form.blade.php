@@ -59,6 +59,7 @@
         overflow: hidden;
         display: flex;
         flex-direction: column;
+        position: relative;
     }
     .gts-side-pane {
         width: 100%;
@@ -67,6 +68,7 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        position: relative;
     }
     @media (min-width: 1024px) {
         .gts-shell {
@@ -74,7 +76,7 @@
             align-items: stretch;
         }
         .gts-side-pane {
-            width: 330px;
+            width: 340px;
             flex-shrink: 0;
             position: sticky;
             top: 4.75rem;
@@ -82,7 +84,7 @@
     }
     @media (min-width: 1280px) {
         .gts-side-pane {
-            width: 355px;
+            width: 365px;
         }
     }
     .gts-tabs {
@@ -90,7 +92,7 @@
         grid-template-columns: repeat(7, minmax(0, 1fr));
         gap: 4px;
         padding: 4px;
-        border-radius: 11px;
+        border-radius: 12px;
     }
     @media (max-width: 639px) {
         .gts-tabs {
@@ -102,11 +104,11 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 5px 4px;
-        border-radius: 8px;
+        padding: 6px 4px;
+        border-radius: 9px;
         border: none;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: all 0.2s ease;
     }
     .gts-time-bar {
         display: flex;
@@ -120,7 +122,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 8px 14px;
+        padding: 9px 14px;
         font-size: 12px;
         position: relative;
         overflow: hidden;
@@ -132,53 +134,13 @@
         height: 2px;
         width: 100%;
         background: currentColor;
-        opacity: 0.35;
+        opacity: 0.4;
         transform-origin: left center;
         animation: gtsNoticeShrink 10s linear forwards;
     }
     @keyframes gtsNoticeShrink {
         from { transform: scaleX(1); }
         to { transform: scaleX(0); }
-    }
-    .gts-btn-sm {
-        height: 30px;
-        padding: 0 11px;
-        border-radius: 8px;
-        font-size: 11.5px;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .gts-btn-primary {
-        width: 100%;
-        height: 38px;
-        padding: 0 14px;
-        border-radius: 10px;
-        font-size: 12px;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .gts-btn-secondary {
-        height: 34px;
-        padding: 0 12px;
-        border-radius: 10px;
-        font-size: 11.5px;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.15s ease;
     }
 </style>
 
@@ -385,25 +347,25 @@
 </script>
 
 @if (count($errorList) > 0)
-    <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
-         style="padding: 10px 14px; margin-bottom: 12px; font-size: 12px;">
-        <strong>Validasi Gagal:</strong> {{ implode(' ', $errorList) }}
+    <div class="flex items-center gap-2.5 rounded-2xl border border-rose-500/40 bg-gradient-to-r from-rose-500/15 to-orange-500/10 text-rose-800 dark:text-rose-200 px-4 py-3 mb-3 text-xs shadow-xs">
+        <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white text-[11px] font-bold">!</span>
+        <div><strong>Validasi Gagal:</strong> {{ implode(' ', $errorList) }}</div>
     </div>
 @endif
 
-<div x-data="gtsComposerApp(@js($initialState))" style="display: flex; flex-direction: column; gap: 0.75rem;">
+<div x-data="gtsComposerApp(@js($initialState))" class="flex flex-col gap-3">
     <input type="hidden" name="type_message" :value="f.type_message">
     <input type="hidden" name="timestamp_data" :value="fullTimestampUtc">
 
     {{-- Auto-Close Toast Banner (10 Detik) --}}
     <div x-show="notice.show" x-transition.opacity.duration.200ms style="display: none;"
          :class="notice.error
-            ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
-            : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'"
-         class="gts-notice-banner rounded-xl border font-medium">
+            ? 'border-rose-500/40 bg-gradient-to-r from-rose-500/15 to-orange-500/10 text-rose-800 dark:text-rose-200'
+            : 'border-emerald-500/40 bg-gradient-to-r from-emerald-500/15 to-teal-500/10 text-emerald-800 dark:text-emerald-200'"
+         class="gts-notice-banner rounded-2xl border font-medium shadow-xs">
         <span x-text="notice.text"></span>
         <button type="button" @click="closeNotice()"
-                style="background: none; border: none; font-size: 11px; opacity: 0.75; cursor: pointer; color: inherit; flex-shrink: 0;">
+                class="bg-transparent border-0 text-[11px] font-semibold opacity-75 hover:opacity-100 cursor-pointer text-inherit shrink-0">
             Tutup
         </button>
         <template x-if="notice.show">
@@ -415,84 +377,76 @@
 
         {{-- WORKSPACE UTAMA (KIRI): Kontrol Bulletin, Waktu UTC, & Editor Sandi --}}
         <div class="gts-main-pane border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-2xs">
+            <div class="h-1 w-full bg-gradient-to-r from-sky-500 via-cyan-400 to-indigo-500"></div>
 
             {{-- Bagian 1: Segmented Bulletin Tabs + Kontrol Waktu UTC --}}
-            <div class="border-b border-slate-200/80 dark:border-slate-800" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;">
-                <div class="gts-tabs bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+            <div class="border-b border-slate-200/80 dark:border-slate-800 p-4 flex flex-col gap-3">
+                <div class="gts-tabs bg-slate-100/90 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
                     @foreach ($bulletins as $code => $meta)
                         <button type="button"
                                 @click="f.type_message = '{{ $code }}'"
                                 :class="f.type_message === '{{ $code }}'
-                                    ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-2xs font-bold'
-                                    : 'bg-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:text-slate-100 dark:hover:text-slate-200 font-medium'"
+                                    ? 'bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-sm font-bold'
+                                    : 'bg-transparent text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-sky-600 dark:hover:text-sky-300 font-medium'"
                                 class="gts-tab-btn">
-                            <span class="font-mono" style="font-size: 11.5px; line-height: 1.2;">{{ $meta['code'] }}</span>
-                            <span class="font-mono" style="font-size: 9.5px; opacity: 0.65; margin-top: 2px;">{{ $meta['sub'] }}</span>
+                            <span class="font-mono text-[11.5px] leading-tight">{{ $meta['code'] }}</span>
+                            <span class="font-mono text-[9.5px] opacity-75 mt-0.5">{{ $meta['sub'] }}</span>
                         </button>
                     @endforeach
                 </div>
 
                 <div class="gts-time-bar">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         {{-- Stepper Waktu UTC / WIB --}}
-                        <div class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
-                             style="display: inline-flex; align-items: center; border-radius: 9px; padding: 2px;">
+                        <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-0.5">
                             <button type="button" @click="stepHour(-1)" title="Mundur 1 Jam"
-                                    class="text-slate-500 hover:text-slate-900 dark:text-white dark:hover:text-white hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-800 transition"
-                                    style="width: 26px; height: 28px; border-radius: 7px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
+                                    class="w-7 h-7 rounded-lg border-0 bg-transparent text-slate-500 hover:text-sky-600 dark:text-slate-300 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-800 font-bold transition cursor-pointer">
                                 &minus;
                             </button>
-                            <div style="padding: 0 10px; text-align: center; line-height: 1.2;">
-                                <div class="font-mono text-slate-900 dark:text-white" style="font-size: 11px; font-weight: 700;" x-text="readableUtcLabel"></div>
-                                <div class="font-mono text-slate-400" style="font-size: 9.5px;" x-text="readableLocalLabel"></div>
+                            <div class="px-2.5 text-center leading-tight">
+                                <div class="font-mono text-slate-900 dark:text-white text-[11px] font-bold" x-text="readableUtcLabel"></div>
+                                <div class="font-mono text-sky-600 dark:text-sky-400 text-[9.5px]" x-text="readableLocalLabel"></div>
                             </div>
                             <button type="button" @click="stepHour(1)" title="Maju 1 Jam"
-                                    class="text-slate-500 hover:text-slate-900 dark:text-white dark:hover:text-white hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-800 transition"
-                                    style="width: 26px; height: 28px; border-radius: 7px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
+                                    class="w-7 h-7 rounded-lg border-0 bg-transparent text-slate-500 hover:text-sky-600 dark:text-slate-300 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-800 font-bold transition cursor-pointer">
                                 +
                             </button>
                         </div>
 
                         <input type="date" x-model="f.obs_date" aria-label="Tanggal UTC"
-                               class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-mono focus:outline-hidden focus:border-sky-500"
-                               style="height: 32px; border-radius: 8px; padding: 0 9px; font-size: 11.5px;">
+                               class="h-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-mono text-[11.5px] px-2.5 hover:border-sky-400 focus:outline-hidden focus:border-sky-500 transition-colors">
 
-                        <div class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono"
-                             style="height: 32px; border-radius: 8px; padding: 0 8px; display: inline-flex; align-items: center; font-size: 11.5px;">
+                        <div class="h-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono text-[11.5px] px-2 inline-flex items-center">
                             <select x-model="f.obs_hour" aria-label="Jam UTC"
-                                    class="bg-transparent text-slate-800 dark:text-slate-100 font-semibold focus:outline-hidden"
-                                    style="border: none; cursor: pointer;">
+                                    class="bg-transparent text-slate-800 dark:text-slate-100 font-semibold border-0 focus:outline-hidden cursor-pointer">
                                 @foreach ($hours as $hhStr)
                                     <option value="{{ $hhStr }}" class="bg-white dark:bg-slate-900">{{ $hhStr }}</option>
                                 @endforeach
                             </select>
-                            <span class="text-slate-400" style="margin: 0 2px;">:</span>
+                            <span class="text-slate-400 mx-0.5">:</span>
                             <select x-model="f.obs_minute" aria-label="Menit UTC"
-                                    class="bg-transparent text-slate-800 dark:text-slate-100 font-semibold focus:outline-hidden"
-                                    style="border: none; cursor: pointer;">
+                                    class="bg-transparent text-slate-800 dark:text-slate-100 font-semibold border-0 focus:outline-hidden cursor-pointer">
                                 @foreach ($minutes as $mmStr)
                                     <option value="{{ $mmStr }}" class="bg-white dark:bg-slate-900">{{ $mmStr }}</option>
                                 @endforeach
                             </select>
-                            <span class="text-slate-400" style="font-size: 10px; margin-left: 5px;">UTC</span>
+                            <span class="text-sky-600 dark:text-sky-400 text-[10px] font-bold ml-1.5">UTC</span>
                         </div>
                     </div>
 
                     {{-- Quick Synoptic Slots --}}
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">
+                    <div class="flex flex-wrap items-center gap-1">
                         <button type="button" @click="setUtcNow()"
-                                class="bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 font-mono"
-                                style="height: 26px; padding: 0 8px; border-radius: 6px; border: none; font-size: 10.5px; font-weight: 600; cursor: pointer;">
+                                class="h-6.5 px-2 rounded-lg border-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white font-mono text-[10.5px] font-semibold transition cursor-pointer">
                             Sekarang
                         </button>
                         @foreach ($synopSlots as $synHour)
                             <button type="button"
                                     @click="setSynopHour('{{ $synHour }}')"
                                     :class="f.obs_hour === '{{ $synHour }}' && f.obs_minute === '00'
-                                        ? 'bg-sky-500 text-white'
-                                        : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
-                                    class="font-mono"
-                                    style="height: 26px; padding: 0 7px; border-radius: 6px; border: none; font-size: 10.5px; font-weight: 600; cursor: pointer;">
+                                        ? 'bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-2xs'
+                                        : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-300'"
+                                    class="h-6.5 px-2 rounded-lg border-0 font-mono text-[10.5px] font-semibold transition cursor-pointer">
                                 {{ $synHour }}Z
                             </button>
                         @endforeach
@@ -501,63 +455,59 @@
             </div>
 
             {{-- Bagian 2: Toolbar Editor --}}
-            <div class="border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40"
-                 style="padding: 9px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
-                <span class="text-slate-700 dark:text-slate-200" style="font-size: 12px; font-weight: 600;" x-text="activeCatalog.title"></span>
+            <div class="border-b border-slate-200/80 dark:border-slate-800 bg-gradient-to-r from-slate-50/80 via-sky-50/30 to-indigo-50/30 dark:from-slate-950/60 dark:via-sky-950/15 dark:to-indigo-950/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <span class="text-slate-700 dark:text-slate-200 text-xs font-bold" x-text="activeCatalog.title"></span>
+                </div>
 
-                <div style="display: flex; align-items: center; gap: 6px;">
+                <div class="flex items-center gap-1.5">
                     <button type="button"
                             @click="autoCompose()"
                             :disabled="generating || !canAutoCompose"
-                            class="gts-btn-sm bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-white"
-                            style="border: none;">
+                            class="h-7.5 px-3 rounded-xl border-0 bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 disabled:opacity-40 text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 shadow-2xs hover:shadow-sm hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer">
                         <span x-text="generating ? 'Mengambil...' : '⚡ Auto-Generate'"></span>
                     </button>
 
                     <button type="button"
                             @click="insertTemplate()"
-                            class="gts-btn-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-700">
+                            class="h-7.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/40 hover:text-sky-700 dark:hover:text-sky-300 text-[11.5px] font-semibold inline-flex items-center transition-all cursor-pointer">
                         Template
                     </button>
 
                     <button type="button"
                             @click="applyWmoWrapper()"
                             x-show="hasContent"
-                            class="gts-btn-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800">
+                            class="h-7.5 px-3 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500 hover:text-white hover:border-indigo-500 text-[11.5px] font-semibold inline-flex items-center transition-all cursor-pointer">
                         Rapikan
                     </button>
                 </div>
             </div>
 
             {{-- Bagian 3: Canvas Editor Sandi --}}
-            <div class="bg-slate-50/60 dark:bg-slate-950/80" style="flex: 1 1 auto; display: flex; flex-direction: column;">
+            <div class="bg-slate-50/70 dark:bg-slate-950/85 flex-1 flex flex-col">
                 <textarea name="sandi_gts" rows="9" x-model="f.sandi_gts" required spellcheck="false"
                           placeholder="Ketik sandi bulletin WMO di sini..."
-                          class="w-full bg-transparent font-mono text-slate-900 dark:text-emerald-300 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-hidden"
-                          style="border: none; padding: 14px 16px; font-size: 13px; line-height: 1.65; resize: vertical; flex: 1 1 auto;"></textarea>
+                          class="w-full flex-1 bg-transparent border-0 p-4 font-mono text-[13px] leading-relaxed text-slate-900 dark:text-emerald-300 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-hidden resize-y"></textarea>
 
-                <div x-show="!hasContent" style="padding: 0 16px 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px;">
+                <div x-show="!hasContent" class="px-4 pb-3.5 flex flex-wrap items-center gap-2 text-[11.5px]">
                     <span class="text-slate-400">Mulai cepat:</span>
                     <button type="button" x-show="canAutoCompose" @click="autoCompose()"
-                            class="bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20"
-                            style="padding: 3px 9px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer;">
+                            class="px-2.5 py-1 rounded-lg border border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500 hover:text-white font-semibold transition cursor-pointer">
                         Ambil dari Data Observasi Stasiun
                     </button>
                     <button type="button" @click="insertTemplate()"
-                            class="bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700"
-                            style="padding: 3px 9px; border-radius: 6px; border: none; font-weight: 500; cursor: pointer;">
-                        Isi Contoh Format <span class="font-mono" x-text="activeCatalog.code"></span>
+                            class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-300 font-medium transition cursor-pointer">
+                        Isi Contoh Format <span class="font-mono font-bold" x-text="activeCatalog.code"></span>
                     </button>
                 </div>
             </div>
 
             {{-- Footer Status Editor --}}
-            <div class="border-t border-slate-200/80 dark:border-slate-800 text-slate-400 font-mono"
-                 style="padding: 8px 16px; font-size: 11px; display: flex; align-items: center; justify-content: space-between;">
+            <div class="border-t border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 px-4 py-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono flex items-center justify-between">
                 <span x-text="codeGroupCount + ' grup sandi · ' + f.sandi_gts.trim().length + ' karakter'"></span>
                 <button type="button" x-show="hasContent" @click="f.sandi_gts = ''"
-                        class="text-rose-500 hover:text-rose-400 font-sans"
-                        style="background: none; border: none; font-size: 11px; font-weight: 600; cursor: pointer;">
+                        class="bg-transparent border-0 text-rose-500 hover:text-rose-400 font-sans text-[11px] font-semibold cursor-pointer">
                     Bersihkan
                 </button>
             </div>
@@ -565,55 +515,54 @@
 
         {{-- RIGHT SIDEBAR (KANAN): Ringkasan, Validasi, & Tombol Eksekusi --}}
         <aside class="gts-side-pane border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-2xs">
-            <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 13px;">
+            <div class="h-1 w-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400"></div>
+
+            <div class="p-4 flex flex-col gap-3.5">
 
                 {{-- Header Sidebar & Status API --}}
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span class="text-slate-500 dark:text-slate-400" style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-600 dark:text-slate-300 text-[11px] font-bold uppercase tracking-wider">
                         Ringkasan &amp; Validasi
                     </span>
-                    <span class="font-mono {{ $station['api_configured'] ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400' }}"
-                          style="padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
-                        <span class="{{ $station['api_configured'] ? 'bg-emerald-500' : 'bg-amber-500' }}" style="width: 6px; height: 6px; border-radius: 50%;"></span>
+                    <span class="font-mono px-2.5 py-0.5 rounded-full text-[10px] font-semibold inline-flex items-center gap-1.5 border {{ $station['api_configured'] ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $station['api_configured'] ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' }}"></span>
                         {{ $station['api_configured'] ? 'API Ready' : 'API Belum Diatur' }}
                     </span>
                 </div>
 
                 {{-- WMO Routing Heading Box --}}
-                <div class="border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80"
-                     style="padding: 10px 12px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <div class="rounded-xl border border-sky-200/80 dark:border-sky-900/50 bg-gradient-to-br from-sky-50/70 via-white to-indigo-50/60 dark:from-slate-950 dark:via-sky-950/25 dark:to-indigo-950/25 p-3 flex items-center justify-between gap-2">
                     <div>
-                        <div class="text-slate-400" style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Header Routing WMO</div>
-                        <div class="font-mono text-sky-600 dark:text-sky-400" style="font-size: 13px; font-weight: 700; margin-top: 2px;" x-text="expectedWmoHeading"></div>
+                        <div class="text-slate-500 dark:text-slate-400 text-[9.5px] font-bold uppercase tracking-wider">Header Routing WMO</div>
+                        <div class="font-mono text-sky-600 dark:text-sky-400 text-sm font-extrabold mt-0.5" x-text="expectedWmoHeading"></div>
                     </div>
                     <button type="button"
                             @click="copyText(expectedWmoHeading, 'copiedHeading')"
-                            class="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-sky-500/40"
-                            style="padding: 4px 9px; border-radius: 7px; font-size: 11px; font-weight: 600; cursor: pointer;"
-                            x-text="copiedHeading ? 'Tersalin' : 'Salin'"></button>
+                            class="px-2.5 py-1 rounded-lg border border-sky-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-300 text-[11px] font-semibold transition cursor-pointer"
+                            x-text="copiedHeading ? '✓ Tersalin' : 'Salin'"></button>
                 </div>
 
                 {{-- Checklist Kesiapan Sandi --}}
-                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 11.5px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div class="flex flex-col gap-2 text-[11.5px]">
+                    <div class="flex items-center justify-between">
                         <span class="text-slate-500 dark:text-slate-400">Isi Sandi Observasi</span>
                         <span :class="hasContent ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-amber-500 font-medium'"
                               x-text="hasContent ? codeGroupCount + ' grup siap' : 'Menunggu input'"></span>
                     </div>
 
-                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div class="flex items-center justify-between">
                         <span class="text-slate-500 dark:text-slate-400">Identitas Stasiun</span>
                         <span :class="hasStationId ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-400'"
                               x-text="hasStationId ? f.wmo_id + ' / ' + f.icao : 'Belum terdeteksi'"></span>
                     </div>
 
-                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div class="flex items-center justify-between">
                         <span class="text-slate-500 dark:text-slate-400">Header WMO</span>
                         <span :class="hasWmoHeader ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-sky-600 dark:text-sky-400'"
                               x-text="hasWmoHeader ? 'Terpasang' : 'Otomatis saat simpan'"></span>
                     </div>
 
-                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div class="flex items-center justify-between">
                         <span class="text-slate-500 dark:text-slate-400">Tanda Akhir (=)</span>
                         <span :class="hasTerminator ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-sky-600 dark:text-sky-400'"
                               x-text="hasTerminator ? 'Valid (=)' : 'Otomatis saat simpan'"></span>
@@ -621,24 +570,21 @@
                 </div>
 
                 {{-- Toggle Pratinjau Paket Transmisi ZCZC --}}
-                <div class="border-t border-slate-100 dark:border-slate-800" style="padding-top: 10px;">
+                <div class="border-t border-slate-100 dark:border-slate-800 pt-2.5">
                     <button type="button"
                             @click="showRawPacket = !showRawPacket"
-                            class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:text-slate-100 dark:hover:text-slate-200"
-                            style="width: 100%; background: none; border: none; padding: 0; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+                            class="w-full bg-transparent border-0 p-0 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 text-[11px] font-semibold flex items-center justify-between transition cursor-pointer">
                         <span>Pratinjau Paket Transmisi (ZCZC)</span>
-                        <span x-text="showRawPacket ? 'Sembunyikan' : 'Lihat'"></span>
+                        <span class="text-sky-600 dark:text-sky-400" x-text="showRawPacket ? 'Sembunyikan' : 'Lihat'"></span>
                     </button>
 
-                    <div x-show="showRawPacket" style="display: none; margin-top: 8px;">
-                        <pre class="bg-slate-950 border border-slate-800 font-mono text-sky-300"
-                             style="padding: 8px 10px; border-radius: 8px; font-size: 10.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; margin: 0;"
+                    <div x-show="showRawPacket" style="display: none;" class="mt-2">
+                        <pre class="bg-slate-950 border border-slate-800 font-mono text-sky-300 p-2.5 rounded-xl text-[10.5px] leading-relaxed whitespace-pre-wrap break-all m-0"
                              x-text="livePacketPreview"></pre>
-                        <div style="text-align: right; margin-top: 4px;">
+                        <div class="text-right mt-1">
                             <button type="button"
                                     @click="copyText(livePacketPreview, 'copiedPacket')"
-                                    class="text-sky-600 dark:text-sky-400 hover:underline"
-                                    style="background: none; border: none; padding: 0; font-size: 11px; font-weight: 600; cursor: pointer;"
+                                    class="bg-transparent border-0 p-0 text-sky-600 dark:text-sky-400 hover:underline text-[11px] font-semibold cursor-pointer"
                                     x-text="copiedPacket ? '✓ Paket disalin' : 'Salin Paket Lengkap'"></button>
                         </div>
                     </div>
@@ -646,21 +592,20 @@
             </div>
 
             {{-- Footer Aksi Transmisi --}}
-            <div class="border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50"
-                 style="padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div class="border-t border-slate-200/80 dark:border-slate-800 bg-gradient-to-r from-slate-50/80 via-sky-50/30 to-indigo-50/30 dark:from-slate-950/70 dark:via-sky-950/20 dark:to-indigo-950/20 p-3.5 flex flex-col gap-2">
                 <button type="submit" name="send_immediately" value="1"
-                        class="gts-btn-primary bg-sky-500 hover:bg-sky-400 text-white shadow-sm">
+                        class="w-full h-9.5 px-3.5 rounded-xl border-0 bg-gradient-to-r from-sky-500 via-cyan-600 to-indigo-600 hover:from-sky-400 hover:via-cyan-500 hover:to-indigo-500 text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-sky-500/25 hover:shadow-lg hover:shadow-indigo-500/30 hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer">
                     <span>{{ $isEdit ? 'Simpan & Kirim Ulang' : 'Simpan & Kirim ke BMKG Satu' }}</span>
                 </button>
 
-                <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px;">
+                <div class="grid grid-cols-[1fr_auto] gap-2">
                     <button type="submit" name="send_immediately" value="0"
-                            class="gts-btn-secondary border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-700">
+                            class="h-8.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-400 hover:bg-sky-50 dark:hover:bg-slate-700 text-[11.5px] font-semibold inline-flex items-center justify-center transition-all cursor-pointer">
                         {{ $isEdit ? 'Simpan Saja' : 'Simpan ke Antrian' }}
                     </button>
 
                     <a href="{{ route('app.ops.gts') }}"
-                       class="gts-btn-secondary border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                       class="h-8.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 text-[11.5px] font-semibold inline-flex items-center justify-center no-underline transition-all">
                         Batal
                     </a>
                 </div>

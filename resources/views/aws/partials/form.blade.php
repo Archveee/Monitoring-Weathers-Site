@@ -20,6 +20,9 @@
         'temp_max_c_txtxtx' => (string) old('temp_max_c_txtxtx', $aws->temp_max_c_txtxtx ?? ''),
         'temp_min_c_tntntn' => (string) old('temp_min_c_tntntn', $aws->temp_min_c_tntntn ?? ''),
     ];
+
+    $inputClass = 'w-full rounded-xl border border-sky-200/80 dark:border-slate-700/80 bg-sky-50/40 dark:bg-slate-800/75 px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-white placeholder:text-slate-400 hover:border-sky-400 dark:hover:border-sky-500/70 hover:bg-white dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-150';
+    $labelClass = 'block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5';
 @endphp
 
 <script>
@@ -27,6 +30,23 @@
         return {
             elevation: elevation,
             f: initial,
+            stepField(field, delta, step = 0.1, min = -999, max = 9999, decimals = 1) {
+                const current = parseFloat(this.f[field]);
+                const base = isNaN(current) ? 0 : current;
+                let next = base + (delta * step);
+                if (min !== null && next < min) next = min;
+                if (max !== null && next > max) next = max;
+                const factor = Math.pow(10, decimals);
+                next = Math.round(next * factor) / factor;
+                this.f[field] = decimals > 0 ? next.toFixed(decimals) : String(Math.round(next));
+
+                if (['temp_drybulb_c_tttttt', 'relative_humidity_pc'].includes(field)) {
+                    this.calcTdAndTw();
+                }
+                if (['temp_drybulb_c_tttttt', 'pressure_qfe_mb_derived'].includes(field)) {
+                    this.calcQff();
+                }
+            },
             get windKnotDisplay() {
                 const ms = parseFloat(this.f.wind_speed_ff);
                 return isNaN(ms) ? '-' : (ms * 1.94384).toFixed(1) + ' kt';
@@ -66,9 +86,12 @@
 </script>
 
 @if ($errors->any())
-    <div class="mb-5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-300 space-y-1">
-        <div class="font-bold">Periksa kembali isian berikut:</div>
-        <ul class="list-disc list-inside space-y-0.5">
+    <div class="mb-5 rounded-2xl border border-rose-300/80 dark:border-rose-500/30 bg-gradient-to-r from-rose-50 to-orange-50/70 dark:from-rose-500/15 dark:to-orange-500/10 p-4 text-xs text-rose-700 dark:text-rose-300 shadow-xs">
+        <div class="flex items-center gap-2 font-bold mb-1.5">
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-white text-[11px] font-bold">!</span>
+            <span>Periksa kembali isian berikut:</span>
+        </div>
+        <ul class="list-disc list-inside space-y-0.5 pl-7">
             @foreach ($errors->all() as $err)
                 <li>{{ $err }}</li>
             @endforeach
@@ -78,141 +101,163 @@
 
 <div x-data="awsFormPage({{ (float) $station['elevation'] }}, @js($initialAwsState))" class="space-y-6">
 
-    {{-- Section 1: Identitas Waktu & Perangkat --}}
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 space-y-4">
-        <h2 class="text-sm font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            1. Waktu Pengamatan (UTC) &amp; Identitas Perangkat
-        </h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+    {{-- Section 1: Identitas Waktu & Perangkat (Sky / Blue Theme) --}}
+    <div class="group relative overflow-hidden rounded-2xl border border-sky-200/80 dark:border-sky-900/50 bg-gradient-to-br from-white via-white to-sky-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-sky-950/20 p-5 sm:p-6 shadow-xs hover:border-sky-400 dark:hover:border-sky-500/60 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-200 space-y-5">
+        <div class="h-1 w-full bg-gradient-to-r from-sky-400 to-blue-600 absolute top-0 left-0"></div>
+        <div class="flex items-center gap-3 border-b border-sky-100 dark:border-slate-800 pb-3.5">
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-mono text-xs font-bold flex items-center justify-center shadow-sm shadow-sky-500/30 group-hover:scale-105 transition-transform shrink-0">01</div>
             <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Waktu Pengamatan (UTC) <span class="text-rose-500">*</span></label>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Waktu Pengamatan (UTC) &amp; Identitas Perangkat</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Stem waktu pengamatan UTC serta kode perangkat sensor AWS</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="{{ $labelClass }}">Waktu Pengamatan (UTC) <span class="text-rose-500">*</span></label>
                 <input type="datetime-local" name="data_timestamp" step="60" x-model="f.data_timestamp" required
-                       class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
+                       class="{{ $inputClass }}">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Device ID <span class="text-rose-500">*</span></label>
+                <label class="{{ $labelClass }}">Device ID <span class="text-rose-500">*</span></label>
                 <input type="text" name="device_id" x-model="f.device_id" required
-                       class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
+                       class="{{ $inputClass }}">
             </div>
         </div>
     </div>
 
-    {{-- Section 2: Angin --}}
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h2 class="text-sm font-bold text-slate-900 dark:text-white">2. Parameter Angin (Satuan Penyimpanan: m/s)</h2>
-            <span class="text-[11px] font-mono text-sky-600 dark:text-sky-400">
-                Konversi: <strong x-text="windKnotDisplay"></strong> · Gust: <strong x-text="gustKnotDisplay"></strong>
-            </span>
+    {{-- Section 2: Angin (Teal / Emerald Theme) --}}
+    <div class="group relative overflow-hidden rounded-2xl border border-teal-200/80 dark:border-teal-900/50 bg-gradient-to-br from-white via-white to-teal-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/20 p-5 sm:p-6 shadow-xs hover:border-teal-400 dark:hover:border-teal-500/60 hover:shadow-lg hover:shadow-teal-500/10 transition-all duration-200 space-y-5">
+        <div class="h-1 w-full bg-gradient-to-r from-teal-400 to-emerald-600 absolute top-0 left-0"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-teal-100 dark:border-slate-800 pb-3.5">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white font-mono text-xs font-bold flex items-center justify-center shadow-sm shadow-teal-500/30 group-hover:scale-105 transition-transform shrink-0">02</div>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white">Parameter Angin (Satuan Penyimpanan: m/s)</h2>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Arah angin permukaan, kecepatan rata-rata, dan embusan maksimum</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                <span class="rounded-lg bg-teal-500/15 border border-teal-500/30 px-2.5 py-1 text-teal-700 dark:text-teal-300 hover:bg-teal-500/25 transition-colors">
+                    FF: <strong x-text="windKnotDisplay"></strong>
+                </span>
+                <span class="rounded-lg bg-rose-500/15 border border-rose-500/30 px-2.5 py-1 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25 transition-colors">
+                    Gust: <strong x-text="gustKnotDisplay"></strong>
+                </span>
+            </div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Arah Angin (dd)</label>
-                <div class="relative">
-                    <input type="number" name="wind_dir_deg_dd" min="0" max="360" x-model="f.wind_dir_deg_dd"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-3 pr-9 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-400">deg</span>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            @foreach ([
+                ['field' => 'wind_dir_deg_dd', 'label' => 'Arah Angin (dd)', 'unit' => 'deg', 'step' => 10, 'min' => 0, 'max' => 360, 'dec' => 0, 'ph' => '0–360'],
+                ['field' => 'wind_speed_ff', 'label' => 'Kecepatan Rata-rata (FF)', 'unit' => 'm/s', 'step' => 0.1, 'min' => 0, 'max' => 120, 'dec' => 1, 'ph' => '0.0'],
+                ['field' => 'wind_speed_ff_maks', 'label' => 'Kecepatan Maks / Gust', 'unit' => 'm/s', 'step' => 0.1, 'min' => 0, 'max' => 150, 'dec' => 1, 'ph' => '0.0'],
+            ] as $item)
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">{{ $item['label'] }}</label>
+                        <span class="rounded-md bg-teal-500/15 border border-teal-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-teal-700 dark:text-teal-300">{{ $item['unit'] }}</span>
+                    </div>
+                    <div class="flex items-center rounded-xl border border-teal-200/80 dark:border-slate-700/80 bg-teal-50/40 dark:bg-slate-800/75 p-1 hover:border-teal-400 dark:hover:border-teal-500/70 hover:bg-white dark:hover:bg-slate-800 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all duration-150">
+                        <button type="button" @click="stepField('{{ $item['field'] }}', -1, {{ $item['step'] }}, {{ $item['min'] }}, {{ $item['max'] }}, {{ $item['dec'] }})"
+                                class="w-7 h-7 rounded-lg bg-teal-500/15 hover:bg-teal-500 hover:text-white hover:shadow-sm hover:shadow-teal-500/30 hover:scale-105 active:scale-95 text-teal-700 dark:text-teal-300 font-bold text-sm flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0">−</button>
+                        <input type="number" step="{{ $item['step'] === 10 ? '1' : '0.01' }}" name="{{ $item['field'] }}" placeholder="{{ $item['ph'] }}"
+                               x-model="f.{{ $item['field'] }}"
+                               class="w-full min-w-0 bg-transparent px-2 py-1 text-center text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none">
+                        <button type="button" @click="stepField('{{ $item['field'] }}', 1, {{ $item['step'] }}, {{ $item['min'] }}, {{ $item['max'] }}, {{ $item['dec'] }})"
+                                class="w-7 h-7 rounded-lg bg-teal-500/15 hover:bg-teal-500 hover:text-white hover:shadow-sm hover:shadow-teal-500/30 hover:scale-105 active:scale-95 text-teal-700 dark:text-teal-300 font-bold text-sm flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0">+</button>
+                    </div>
                 </div>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Kecepatan Rata-rata (FF)</label>
-                <div class="relative">
-                    <input type="number" step="0.01" name="wind_speed_ff" min="0" max="120" x-model="f.wind_speed_ff"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-3 pr-9 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-400">m/s</span>
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Kecepatan Maks / Gust</label>
-                <div class="relative">
-                    <input type="number" step="0.01" name="wind_speed_ff_maks" min="0" max="150" x-model="f.wind_speed_ff_maks"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-3 pr-9 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-400">m/s</span>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 
     {{-- Section 3 & 4: Suhu, Kelembapan, Tekanan & Hujan --}}
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-                <h2 class="text-sm font-bold text-slate-900 dark:text-white">3. Suhu &amp; Kelembapan</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {{-- Section 3: Suhu & Kelembapan (Amber / Orange Theme) --}}
+        <div class="group relative overflow-hidden rounded-2xl border border-amber-200/80 dark:border-amber-900/50 bg-gradient-to-br from-white via-white to-amber-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/20 p-5 sm:p-6 shadow-xs hover:border-amber-400 dark:hover:border-amber-500/60 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-200 space-y-5">
+            <div class="h-1 w-full bg-gradient-to-r from-amber-400 to-orange-500 absolute top-0 left-0"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 dark:border-slate-800 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-mono text-xs font-bold flex items-center justify-center shadow-sm shadow-amber-500/30 group-hover:scale-105 transition-transform shrink-0">03</div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Suhu &amp; Kelembapan</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Kalkulasi otomatis Td &amp; Tw dari TT dan RH</p>
+                    </div>
+                </div>
                 <button type="button" @click="calcTdAndTw()"
-                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 cursor-pointer">
+                        class="px-3 py-1.5 rounded-xl text-[11px] font-semibold border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 hover:shadow-md hover:shadow-emerald-500/25 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
                     Hitung Td &amp; Tw
                 </button>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem;">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Suhu Udara TT (°C)</label>
-                    <input type="number" step="0.1" name="temp_drybulb_c_tttttt" x-model="f.temp_drybulb_c_tttttt" @input="calcTdAndTw(); calcQff()"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Kelembapan RH (%)</label>
-                    <input type="number" name="relative_humidity_pc" min="0" max="100" x-model="f.relative_humidity_pc" @input="calcTdAndTw()"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Titik Embun Td (°C)</label>
-                    <input type="number" step="0.1" name="temp_dewpoint_c_tdtdtd" x-model="f.temp_dewpoint_c_tdtdtd"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Bola Basah Tw (°C)</label>
-                    <input type="number" step="0.1" name="temp_wetbulb_c" x-model="f.temp_wetbulb_c"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Suhu Maks TX (°C)</label>
-                    <input type="number" step="0.1" name="temp_max_c_txtxtx" x-model="f.temp_max_c_txtxtx"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Suhu Min TN (°C)</label>
-                    <input type="number" step="0.1" name="temp_min_c_tntntn" x-model="f.temp_min_c_tntntn"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @foreach ([
+                    ['field' => 'temp_drybulb_c_tttttt', 'label' => 'Suhu Udara TT', 'unit' => '°C', 'step' => 0.1, 'min' => -40, 'max' => 60, 'dec' => 1],
+                    ['field' => 'relative_humidity_pc', 'label' => 'Kelembapan RH', 'unit' => '%', 'step' => 1, 'min' => 0, 'max' => 100, 'dec' => 0],
+                    ['field' => 'temp_dewpoint_c_tdtdtd', 'label' => 'Titik Embun Td', 'unit' => '°C', 'step' => 0.1, 'min' => -40, 'max' => 60, 'dec' => 1],
+                    ['field' => 'temp_wetbulb_c', 'label' => 'Bola Basah Tw', 'unit' => '°C', 'step' => 0.1, 'min' => -40, 'max' => 60, 'dec' => 1],
+                    ['field' => 'temp_max_c_txtxtx', 'label' => 'Suhu Maks TX', 'unit' => '°C', 'step' => 0.1, 'min' => -40, 'max' => 60, 'dec' => 1],
+                    ['field' => 'temp_min_c_tntntn', 'label' => 'Suhu Min TN', 'unit' => '°C', 'step' => 0.1, 'min' => -40, 'max' => 60, 'dec' => 1],
+                ] as $item)
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">{{ $item['label'] }}</label>
+                            <span class="rounded-md bg-amber-500/15 border border-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:text-amber-300">{{ $item['unit'] }}</span>
+                        </div>
+                        <div class="flex items-center rounded-xl border border-amber-200/80 dark:border-slate-700/80 bg-amber-50/40 dark:bg-slate-800/75 p-1 hover:border-amber-400 dark:hover:border-amber-500/70 hover:bg-white dark:hover:bg-slate-800 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all duration-150">
+                            <button type="button" @click="stepField('{{ $item['field'] }}', -1, {{ $item['step'] }}, {{ $item['min'] }}, {{ $item['max'] }}, {{ $item['dec'] }})"
+                                    class="w-7 h-7 rounded-lg bg-amber-500/15 hover:bg-amber-500 hover:text-white hover:shadow-sm hover:shadow-amber-500/30 hover:scale-105 active:scale-95 text-amber-700 dark:text-amber-300 font-bold text-sm flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0">−</button>
+                            <input type="number" step="{{ $item['step'] }}" name="{{ $item['field'] }}"
+                                   x-model="f.{{ $item['field'] }}" @input="calcTdAndTw(); calcQff()"
+                                   class="w-full min-w-0 bg-transparent px-2 py-1 text-center text-xs font-mono font-semibold text-slate-900 dark:text-white focus:outline-none">
+                            <button type="button" @click="stepField('{{ $item['field'] }}', 1, {{ $item['step'] }}, {{ $item['min'] }}, {{ $item['max'] }}, {{ $item['dec'] }})"
+                                    class="w-7 h-7 rounded-lg bg-amber-500/15 hover:bg-amber-500 hover:text-white hover:shadow-sm hover:shadow-amber-500/30 hover:scale-105 active:scale-95 text-amber-700 dark:text-amber-300 font-bold text-sm flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0">+</button>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-                <h2 class="text-sm font-bold text-slate-900 dark:text-white">4. Tekanan &amp; Curah Hujan</h2>
+        {{-- Section 4: Tekanan & Curah Hujan (Indigo / Purple / Cyan Theme) --}}
+        <div class="group relative overflow-hidden rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 bg-gradient-to-br from-white via-white to-indigo-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/20 p-5 sm:p-6 shadow-xs hover:border-indigo-400 dark:hover:border-indigo-500/60 hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-200 space-y-5">
+            <div class="h-1 w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 absolute top-0 left-0"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 dark:border-slate-800 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-mono text-xs font-bold flex items-center justify-center shadow-sm shadow-indigo-500/30 group-hover:scale-105 transition-transform shrink-0">04</div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Tekanan &amp; Curah Hujan</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Tekanan stasiun, reduksi QFF &amp; curah hujan interval</p>
+                    </div>
+                </div>
                 <button type="button" @click="calcQff()"
-                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-300 cursor-pointer">
+                        class="px-3 py-1.5 rounded-xl text-[11px] font-semibold border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500 hover:text-white hover:border-indigo-500 hover:shadow-md hover:shadow-indigo-500/25 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
                     Reduksi QFF ({{ $station['elevation'] }}m)
                 </button>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem;">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tekanan QFE (mb)</label>
-                    <input type="number" step="0.1" name="pressure_qfe_mb_derived" x-model="f.pressure_qfe_mb_derived" @input="calcQff()"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tekanan QFF (mb)</label>
-                    <input type="number" step="0.1" name="pressure_qff_mb_derived" x-model="f.pressure_qff_mb_derived"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
-                <div class="col-span-2">
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Curah Hujan Interval (mm)</label>
-                    <input type="number" step="0.01" name="rainfall_last_mm" min="0" x-model="f.rainfall_last_mm"
-                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white">
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <div class="flex items-center justify-end gap-2.5 pt-2">
-        <a href="{{ route('app.weather.aws') }}"
-           class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Batal
-        </a>
-        <button type="submit"
-                class="rounded-xl bg-sky-500 hover:bg-sky-400 px-6 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-500/25 transition cursor-pointer">
-            {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Data AWS' }}
-        </button>
-    </div>
-</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Tekanan QFE</label>
+                        <span class="rounded-md bg-purple-500/15 border border-purple-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-purple-700 dark:text-purple-300">mb</span>
+                    </div>
+                    <div class="flex items-center rounded-xl border border-indigo-200/80 dark:border-slate-700/80 bg-indigo-50/40 dark:bg-slate-800/75 p-1 hover:border-indigo-400 dark:hover:border-indigo-500/70 hover:bg-white dark:hover:bg-slate-800 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all duration-150">
+                        <button type="button" @click="stepField('pressure_qfe_mb_derived', -1, 0.1, 500, 1100, 1)"
+                                class="w-7 h-7 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 hover:text-white hover:shadow-sm hover:shadow-indigo-500/30 hover:scale-105 active:scale-95 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0">−</button>
+                        <input type="number" step="0.1" name="pressure_qfe_mb_derived"
+                               x-model="f.pressure_qfe_mb_derived" @input="calcQff()"
+                               class="w-full min-w-0 bg-transparent px-2 py-1 text-center text-xs font-mono font-semibold text-slate-900 dark:text-white focus:outline-none">
+                        <button type="button" @click="stepField('pressure_qfe_mb_derived', 1, 0.1, 500, 1100, 1)"
+                                class="w-7 h-7 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 hover:text-white hover:shadow-sm hover:shadow-indigo-500/30 hover:scale-105 active:scale-95 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0">+</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Tekanan QFF</label>
+                        <span class="rounded-md bg-indigo-500/15 border border-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 dark:text-indigo-300">mb</span>
+                    </div>
+                    <div class="flex items-center rounded-xl border border-indigo-200/80 dark:border-slate-700/80 bg-indigo-50/40 dark:bg-slate-800/75 p-1 hover:border-indigo-400 dark:hover:border-indigo-500/70 hover:bg-white dark:hover:bg-slate-800 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all duration-150">
+                        <button type="button" @click="stepField('pressure_qff_mb_derived', -1
