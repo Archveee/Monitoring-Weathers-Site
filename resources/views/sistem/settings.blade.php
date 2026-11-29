@@ -3,153 +3,332 @@
 @section('title', 'Pengaturan Sistem')
 
 @section('content')
-<div class="mx-auto max-w-4xl space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Pengaturan Sistem</h1>
-            <p class="text-sm text-slate-500">Konfigurasi identitas stasiun, integrasi BMKG Satu/GTS, dan kamera CCTV.</p>
-        </div>
+<style>
+    @keyframes sysFadeInUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes sysShimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(300%); }
+    }
+    .anim-fade-in {
+        opacity: 0;
+        animation: sysFadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .anim-shimmer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 38%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+        animation: sysShimmer 2.8s infinite linear;
+    }
+</style>
 
-        <form action="{{ route('app.sys.settings.test-bmkgsatu') }}" method="POST">
-            @csrf
-            <button type="submit"
-                class="rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50">
-                Tes Koneksi BMKG Satu
-            </button>
-        </form>
+<div class="mx-auto max-w-5xl space-y-6 pb-10">
+
+    {{-- Page Header Banner --}}
+    <div style="animation-delay: 0ms"
+         class="anim-fade-in relative overflow-hidden rounded-2xl border border-sky-200/80 dark:border-slate-800 bg-gradient-to-br from-white via-sky-50/50 to-indigo-50/60 dark:from-slate-900 dark:via-sky-950/25 dark:to-indigo-950/30 p-5 sm:p-6 shadow-xs">
+        <div class="relative overflow-hidden h-1 w-full bg-gradient-to-r from-sky-500 via-cyan-400 via-emerald-400 to-indigo-500 absolute top-0 left-0 anim-shimmer"></div>
+        <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sky-500/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl"></div>
+
+        <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="min-w-0 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                        KONFIGURASI SISTEM
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                        ADMIN PRIVILEGE
+                    </span>
+                </div>
+
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-900 to-indigo-900 dark:from-white dark:via-sky-200 dark:to-indigo-200 bg-clip-text text-transparent">
+                        Pengaturan Sistem
+                    </h1>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                        Konfigurasi identitas stasiun, integrasi BMKG Satu / GTS, serta parameter stream kamera CCTV.
+                    </p>
+                </div>
+            </div>
+
+            <form action="{{ route('app.sys.settings.test-bmkgsatu') }}" method="POST"
+                  onsubmit="const btn = this.querySelector('button'); btn.disabled = true; btn.querySelector('[data-icon]').classList.add('animate-spin'); btn.querySelector('[data-text]').textContent = 'Menguji Koneksi...';"
+                  class="shrink-0">
+                @csrf
+                <button type="submit"
+                        class="group inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-sky-500/35 bg-white/90 dark:bg-slate-900/90 hover:bg-sky-500 text-sky-700 dark:text-sky-300 hover:text-white px-4 py-2.5 text-xs font-semibold shadow-2xs hover:shadow-md hover:shadow-sky-500/20 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 transition-all duration-200 cursor-pointer">
+                    <svg data-icon width="14" height="14" class="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <span data-text>Tes Koneksi BMKG Satu</span>
+                </button>
+            </form>
+        </div>
     </div>
 
+    {{-- Flash Alerts dengan Smooth Fade Out --}}
     @if (session('success'))
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            {{ session('success') }}
+        <div class="anim-fade-in flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-800 dark:text-emerald-300 transition-all duration-300">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                <span>{{ session('success') }}</span>
+            </div>
+            <button type="button" onclick="dismissAlert(this)" class="text-emerald-600 dark:text-emerald-300 hover:opacity-70 font-bold text-sm cursor-pointer">&times;</button>
         </div>
     @endif
 
     @if (session('error'))
-        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            {{ session('error') }}
+        <div class="anim-fade-in flex items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-800 dark:text-rose-300 transition-all duration-300">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0"></span>
+                <span>{{ session('error') }}</span>
+            </div>
+            <button type="button" onclick="dismissAlert(this)" class="text-rose-600 dark:text-rose-300 hover:opacity-70 font-bold text-sm cursor-pointer">&times;</button>
         </div>
     @endif
 
-    <form action="{{ route('app.sys.settings.update') }}" method="POST" class="space-y-6">
+    <form action="{{ route('app.sys.settings.update') }}" method="POST"
+          onsubmit="const btn = document.getElementById('btn-save-settings'); btn.disabled = true; btn.querySelector('[data-save-icon]').classList.add('animate-spin'); btn.querySelector('[data-save-text]').textContent = 'Menyimpan Perubahan...';"
+          class="space-y-6">
         @csrf
         @method('PUT')
 
-        {{-- Identitas Stasiun --}}
-        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-semibold text-slate-800 dark:text-slate-100 border-b pb-2">Identitas Stasiun</h2>
+        {{-- Card 1: Identitas Stasiun --}}
+        <div style="animation-delay: 80ms"
+             class="anim-fade-in group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-5 sm:p-6 shadow-2xs hover:border-sky-400/70 dark:hover:border-sky-500/50 hover:shadow-lg hover:shadow-sky-500/5 transition-all duration-300 space-y-5">
+            <div class="h-1 w-full bg-gradient-to-r from-sky-500 via-cyan-400 to-indigo-500 absolute top-0 left-0 opacity-80 group-hover:opacity-100 transition-opacity"></div>
+
+            <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3.5 pt-1">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/25 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
+                        <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Identitas Stasiun</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Metadata resmi stasiun untuk header sandi SYNOP, METAR, dan laporan harian.</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                    STATION METADATA
+                </span>
+            </div>
+
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div class="md:col-span-1">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Nama Stasiun</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Stasiun</label>
                     <input type="text" name="settings[station_name]" value="{{ old('settings.station_name', $settings['station_name']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Kode ICAO</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kode ICAO</label>
                     <input type="text" name="settings[station_icao]" value="{{ old('settings.station_icao', $settings['station_icao']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm uppercase">
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 font-mono text-sm uppercase text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">WMO Station ID</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">WMO Station ID</label>
                     <input type="text" name="settings[station_wmo_id]" value="{{ old('settings.station_wmo_id', $settings['station_wmo_id']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
             </div>
         </div>
 
-        {{-- Integrasi BMKG Satu & GTS --}}
-        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-semibold text-slate-800 dark:text-slate-100 border-b pb-2">Integrasi BMKG Satu &amp; GTS</h2>
+        {{-- Card 2: Integrasi BMKG Satu & GTS --}}
+        <div style="animation-delay: 160ms"
+             class="anim-fade-in group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-5 sm:p-6 shadow-2xs hover:border-indigo-400/70 dark:hover:border-indigo-500/50 hover:shadow-lg hover:shadow-indigo-500/5 transition-all duration-300 space-y-5">
+            <div class="h-1 w-full bg-gradient-to-r from-indigo-500 via-sky-500 to-cyan-400 absolute top-0 left-0 opacity-80 group-hover:opacity-100 transition-opacity"></div>
+
+            <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3.5 pt-1">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/25 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                        <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Integrasi BMKG Satu &amp; GTS</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Kredensial API portal pusat dan header transmisi buletin meteorologi GTS.</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+                    API &amp; GTS ROUTING
+                </span>
+            </div>
+
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div class="md:col-span-3">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">BMKG Satu Base URL</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">BMKG Satu Base URL</label>
                     <input type="url" name="settings[bmkgsatu_base_url]" value="{{ old('settings.bmkgsatu_base_url', $settings['bmkgsatu_base_url']) }}"
-                        placeholder="https://bmkgsatu.bmkg.go.id"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           placeholder="https://bmkgsatu.bmkg.go.id"
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Username BMKG Satu</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username BMKG Satu</label>
                     <input type="text" name="settings[bmkgsatu_username]" value="{{ old('settings.bmkgsatu_username', $settings['bmkgsatu_username']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div class="md:col-span-2">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Password BMKG Satu (kosongkan jika tidak diubah)</label>
-                    <input type="password" name="settings[bmkgsatu_password]" value=""
-                        placeholder="{{ !empty($settings['bmkgsatu_password']) ? '•••••••• (tersimpan)' : 'Masukkan password' }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Password BMKG Satu <span class="font-normal text-slate-400">(kosongkan jika tidak diubah)</span>
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="pwd-bmkgsatu" name="settings[bmkgsatu_password]" value=""
+                               placeholder="{{ !empty($settings['bmkgsatu_password']) ? '•••••••• (tersimpan aman)' : 'Masukkan password' }}"
+                               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 pr-11 text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
+                        <button type="button" onclick="togglePasswordField('pwd-bmkgsatu', this)"
+                                title="Tampilkan / Sembunyikan Password"
+                                class="absolute inset-y-0 right-2.5 my-auto h-7 w-7 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 flex items-center justify-center transition cursor-pointer">
+                            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-4 pt-2">
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Heading SYNOP</label>
-                    <input type="text" name="settings[gts_synop_heading]" value="{{ old('settings.gts_synop_heading', $settings['gts_synop_heading']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm uppercase">
+            <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-4">
+                <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                    Header Buletin GTS (WMO Abbreviated Heading)
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Heading METAR</label>
-                    <input type="text" name="settings[gts_metar_heading]" value="{{ old('settings.gts_metar_heading', $settings['gts_metar_heading']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm uppercase">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Heading WXREV</label>
-                    <input type="text" name="settings[gts_wxrev_heading]" value="{{ old('settings.gts_wxrev_heading', $settings['gts_wxrev_heading']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm uppercase">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Heading DCH</label>
-                    <input type="text" name="settings[gts_dch_heading]" value="{{ old('settings.gts_dch_heading', $settings['gts_dch_heading']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm uppercase">
+                <div class="grid grid-cols-2 gap-3.5 md:grid-cols-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Heading SYNOP</label>
+                        <input type="text" name="settings[gts_synop_heading]" value="{{ old('settings.gts_synop_heading', $settings['gts_synop_heading']) }}"
+                               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-sm uppercase text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Heading METAR</label>
+                        <input type="text" name="settings[gts_metar_heading]" value="{{ old('settings.gts_metar_heading', $settings['gts_metar_heading']) }}"
+                               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-sm uppercase text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Heading WXREV</label>
+                        <input type="text" name="settings[gts_wxrev_heading]" value="{{ old('settings.gts_wxrev_heading', $settings['gts_wxrev_heading']) }}"
+                               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-sm uppercase text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Heading DCH</label>
+                        <input type="text" name="settings[gts_dch_heading]" value="{{ old('settings.gts_dch_heading', $settings['gts_dch_heading']) }}"
+                               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-sm uppercase text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
+                    </div>
                 </div>
             </div>
         </div>
 
-        {{-- Konfigurasi CCTV --}}
-        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-semibold text-slate-800 dark:text-slate-100 border-b pb-2">Konfigurasi CCTV Stasiun</h2>
+        {{-- Card 3: Konfigurasi CCTV Stasiun --}}
+        <div style="animation-delay: 240ms"
+             class="anim-fade-in group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-5 sm:p-6 shadow-2xs hover:border-emerald-400/70 dark:hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/5 transition-all duration-300 space-y-5">
+            <div class="h-1 w-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-500 absolute top-0 left-0 opacity-80 group-hover:opacity-100 transition-opacity"></div>
+
+            <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3.5 pt-1">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                        <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Konfigurasi CCTV Stasiun</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Endpoint snapshot HTTP/ISAPI kamera cuaca dan autentikasi NVR/IP Cam.</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
+                    VISUAL TELEMETRY
+                </span>
+            </div>
+
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Nama Kamera 1</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Kamera 1</label>
                     <input type="text" name="settings[cctv_cam1_name]" value="{{ old('settings.cctv_cam1_name', $settings['cctv_cam1_name']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">URL Snapshot Kamera 1</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">URL Snapshot Kamera 1</label>
                     <input type="url" name="settings[cctv_cam1_url]" value="{{ old('settings.cctv_cam1_url', $settings['cctv_cam1_url']) }}"
-                        placeholder="http://192.168.x.x/ISAPI/Streaming/channels/101/picture"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           placeholder="http://192.168.x.x/ISAPI/Streaming/channels/101/picture"
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Nama Kamera 2</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Kamera 2</label>
                     <input type="text" name="settings[cctv_cam2_name]" value="{{ old('settings.cctv_cam2_name', $settings['cctv_cam2_name']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">URL Snapshot Kamera 2</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">URL Snapshot Kamera 2</label>
                     <input type="url" name="settings[cctv_cam2_url]" value="{{ old('settings.cctv_cam2_url', $settings['cctv_cam2_url']) }}"
-                        placeholder="http://192.168.x.x/ISAPI/Streaming/channels/201/picture"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           placeholder="http://192.168.x.x/ISAPI/Streaming/channels/201/picture"
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Username CCTV (opsional)</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Username CCTV <span class="font-normal text-slate-400">(opsional)</span>
+                    </label>
                     <input type="text" name="settings[cctv_username]" value="{{ old('settings.cctv_username', $settings['cctv_username']) }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Password CCTV (kosongkan jika tidak diubah)</label>
-                    <input type="password" name="settings[cctv_password]" value=""
-                        placeholder="{{ !empty($settings['cctv_password']) ? '•••••••• (tersimpan)' : 'Masukkan password' }}"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Password CCTV <span class="font-normal text-slate-400">(kosongkan jika tidak diubah)</span>
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="pwd-cctv" name="settings[cctv_password]" value=""
+                               placeholder="{{ !empty($settings['cctv_password']) ? '•••••••• (tersimpan aman)' : 'Masukkan password' }}"
+                               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 px-3.5 py-2.5 pr-11 text-sm text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all duration-200">
+                        <button type="button" onclick="togglePasswordField('pwd-cctv', this)"
+                                title="Tampilkan / Sembunyikan Password"
+                                class="absolute inset-y-0 right-2.5 my-auto h-7 w-7 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 flex items-center justify-center transition cursor-pointer">
+                            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="flex justify-end">
-            <button type="submit"
-                class="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-                Simpan Pengaturan
+        {{-- Action Bar Simpan --}}
+        <div style="animation-delay: 320ms"
+             class="anim-fade-in flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs px-5 py-4 shadow-2xs">
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+                Pastikan seluruh URL dan heading sudah sesuai standar operasional sebelum menyimpan.
+            </p>
+            <button id="btn-save-settings" type="submit"
+                    class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-cyan-600 to-indigo-600 hover:from-sky-400 hover:via-cyan-500 hover:to-indigo-500 px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-500/25 hover:shadow-lg hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 transition-all duration-200 cursor-pointer">
+                <svg data-save-icon width="15" height="15" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span data-save-text>Simpan Pengaturan</span>
             </button>
         </div>
     </form>
 </div>
+
+<script>
+function togglePasswordField(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const isPassword = input.type === 'password';
+    input.type = isPassword ? 'text' : 'password';
+    btn.classList.toggle('text-sky-600', isPassword);
+    btn.classList.toggle('dark:text-sky-300', isPassword);
+}
+
+function dismissAlert(btn) {
+    const alert = btn.closest('div');
+    if (!alert) return;
+    alert.style.opacity = '0';
+    alert.style.transform = 'translateY(-6px)';
+    setTimeout(() => alert.remove(), 250);
+}
+</script>
 @endsection
